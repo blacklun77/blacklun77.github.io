@@ -74,7 +74,10 @@ const APPS_DATA = [
             zh: "Bloomix Merge",
             "zh-Hant": "Bloomix Merge"
         },
-        appStore: null // Google Play 전용
+        appStore: {
+            id: "6782909683",
+            slug: "bloomix-merge"
+        }
     },
     {
         id: "com.easyreadbook.app",
