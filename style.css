@@ -222,10 +222,32 @@ footer {
 }
 
 @media (max-width: 600px) {
-    header { padding: 40px 15px; }
+    header { padding: 30px 15px; }
+    nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        padding: 15px 10px;
+    }
+    .lang-switch {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+    }
+    .lang-switch button { padding: 5px 10px; }
     h1 { font-size: 1.5rem; }
     section { padding: 30px 15px; }
+    .tech-badges { gap: 8px; }
+    .tech-badges img {
+        max-width: 100%;
+        height: auto;
+        max-height: 28px;
+        margin: 2px;
+    }
+    .project-item { padding: 22px 18px; }
+    .button-container { gap: 8px; }
     .security-card { margin: 0 15px; padding: 30px 20px; }
+    footer { padding: 35px 15px; }
 }
 
 /* --- 별빛 배경 애니메이션 --- */
