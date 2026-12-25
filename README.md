@@ -12,19 +12,22 @@
 - ![Flutter](https://img.shields.io/badge/Flutter-%2302569B.svg?style=flat&logo=Flutter&logoColor=white) 
 - ![Dart](https://img.shields.io/badge/Dart-%230175C2.svg?style=flat&logo=dart&logoColor=white)
 
-### State Management
+### State Management & Game Engine
+- **BLoC (`flutter_bloc 9.x`)**: 단방향 이벤트/상태 흐름 기반의 게임 및 비즈니스 상태 관리 (`GameBloc`, `LevelBloc`, `SudokuBloc` 등)
 - **Riverpod (3.x)**: AsyncNotifier 기반의 고도화된 선언형 상태 관리 및 반응형 데이터 동기화
 - **Provider (ChangeNotifier)**: 단방향 데이터 흐름을 기반으로 한 독립적인 비즈니스 로직 격리
+- **Flame**: 60fps 2D 게임 렌더링, 오브젝트 풀링(`CandyComponentPool`), 파티클 이펙트 및 반응형 보드
 
 ### Database & Security
-- **SQLite (SQLCipher & sqlite3mc)**: 기기 내 로컬 데이터베이스의 AES-256 하드웨어 수준 암호화
+- **SQLite (SQLCipher & `sqlite3mc` / Drift)**: 기기 내 로컬 데이터베이스의 AES-256 하드웨어 수준 암호화 및 타입 안전 쿼리
 - **Hive (AES-256)**: OS 하드웨어 보안 스토리지(`flutter_secure_storage`) 연동 기반 암호화 캐싱 및 빠른 Key-Value 저장소
 - **Authenticated Asset Encryption**: gzip 압축 후 AES-256-GCM 알고리즘 및 HMAC-SHA256 디지털 서명 기반 에셋 무결성 검증
-- **Local-first Architecture**: 백그라운드 화면 보호(Security Overlay), 임시 파일 즉각 파기(FileLifecycleService), 오프라인 우선의 독립적 데이터 제어
+- **Local-first Architecture**: 백그라운드 화면 보호(Security Overlay), 임시 파일 즉각 파기(FileLifecycleService), 안티치트(HMAC 서명) 및 오프라인 우선의 독립적 데이터 제어
 
-### DevOps & Tools
+### DevOps, Ads & Tools
 - **CI/CD**: Codemagic, GitHub Actions
 - **Backend (Remote Control)**: Firebase Remote Config (HTTPS 화이트리스트 및 불변 상태 하드닝 래퍼 적용)
+- **Monetization & Compliance**: Unity LevelPlay Mediation, AdMob, Google UMP(GDPR/CCPA) 및 무효 클릭 어뷰징 방지(`AdFraudProtectionService`)
 
 ---
 
@@ -84,14 +87,32 @@
   - gzip+AES-256-GCM 암호화 에셋 패키징 및 디지털 서명(`manifest.sig`) 무결성 런타임 검증
 - **Link**: [iOS App Store](https://apps.apple.com/app/easy-read-bible/id6770253137) | [Google Play Store](https://play.google.com/store/apps/details?id=com.easyreadbible.app)
 
-### 7. 2048 퍼즐 게임 (Bloomix2048)
-- **Description**: 정통 2048 룰에 귀여운 '이모지 진화 체인' 모드를 더한 반응형 퍼즐 게임
+### 7. Bloomix Merge
+- **Description**: 정통 2048 룰에 귀여운 '이모지 진화 체인' 모드와 타임어택을 더한 반응형 머지 퍼즐 게임
 - **Key Features**: 
-  - **글로벌 독창적 이모지 모드**: 동물(알🐣->드래곤🐉), 에너지(불꽃🔥->초신성💥) 체인 테마 탑재
-  - 3×3부터 6×6까지 동적 그리드 최적화 및 뷰포트 비율에 맞춘 적응형 슬라이딩 애니메이션 연출
-  - **자가 치유 부트스트랩 (Self-healing)**: 암호키 매칭 실패 등 DB 손상 시 파일을 리셋해 복원하는 예외 복구
-  - 7회 연속 탭 시 실행되는 보조용 이스터 에그: 스마트 오토 플레이(Auto Play) 기능
-- **Link**: [Google Play Store](https://play.google.com/store/apps/details?id=com.bloomix2048.app)
+  - **글로벌 독창적 이모지 모드**: 동물(알🐣→드래곤🐉), 에너지(불꽃🔥→초신성💥) 체인 테마 및 실시간 무중단 테마 전환
+  - 3×3부터 6×6까지 동적 그리드 최적화, `CustomPainter` 캔버스 직접 렌더링(60fps) 및 타임어택 모드(`sealed class`)
+  - `flutter_bloc 9.x` 기반 클린 아키텍처, 글로벌 리더보드 연동, 보드 이미지 공유 및 CSV 기록 내보내기
+  - **자가 치유 부트스트랩 (Self-healing)**: 암호키 매칭 실패 등 DB 손상 시 자동 복원 및 7회 탭 보조용 Auto Play 이스터 에그
+- **Link**: [iOS App Store](https://apps.apple.com/app/bloomix-merge/id6782909683) | [Google Play Store](https://play.google.com/store/apps/details?id=com.bloomix2048.app)
+
+### 8. Bloomix Crush
+- **Description**: Flutter와 Flame 게임 엔진으로 구축한 크로스 플랫폼 매치-3(Match-3) 퍼즐 게임
+- **Key Features**: 
+  - **Flame 60fps 렌더링 & 오브젝트 풀링**: `CandyComponentPool`로 GC 스터터링을 방지하고 화려한 파티클 타격감 구현
+  - **특수 블록 & 스마트 힌트**: 8종 특수 사탕 조합 콤보(Strategy Pattern) 및 5초 무입력 시 우선순위 힌트 안내
+  - **5종 전략 아이템 & 일일 충전**: NTP 네트워크 타임 기반 시간 조작 방어 및 50개 이상 스테이지 레벨 맵 진행
+  - `sqlite3mc` AES-256 암호화 DB, HMAC 기반 안티치트, Unity LevelPlay 광고/어뷰징 방지 및 30개국 다국어 지원
+- **Link**: [iOS App Store](https://apps.apple.com/app/bloomix-crush/id6791850251) | [Google Play Store](https://play.google.com/store/apps/details?id=com.bloomixcrush.game)
+
+### 9. Bloomix Sudoku
+- **Description**: 유일해 보장 백트래킹 엔진과 3종 플라워 테마를 담은 프리미엄 스도쿠 퍼즐 게임
+- **Key Features**: 
+  - **유일해 보장 엔진 & 3단계 스마트 힌트**: `Naked Single` → `Hidden Single` → `Direct` 논리 추론 힌트 및 50단계 Undo 지원
+  - **3종 플라워 테마 & 꽃 도감**: 파스텔, 살아 숨쉬는 WebP 모션(Swaying & Breathing), 실사 사진 테마 및 9종 꽃 도감
+  - **반응형 UX & 포토카드 공유**: 핀치 줌/이동, 4종 라인 완성 애니메이션, 승리/통계/도감 포토카드 공유 및 CSV 내보내기
+  - `ThemeExtension` 라이트/다크 디자인 시스템, `sqlite3mc` AES-256 암호화 DB, 30개국 다국어 및 스크린리더 접근성 최적화
+- **Link**: [iOS App Store](https://apps.apple.com/us/app/bloomix-sudoku/id6804439417) | [Google Play Store](https://play.google.com/store/apps/details?id=com.bloomixsudoku.game)
 
 ---
 
