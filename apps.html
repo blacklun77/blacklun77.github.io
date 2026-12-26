@@ -30,6 +30,21 @@
             --text-sub: #94a3b8;
             --accent: #38bdf8;
             --accent-glow: rgba(56, 189, 248, 0.15);
+            --switch-bg: rgba(15, 23, 42, 0.8);
+            --toggle-bg: rgba(30, 41, 59, 0.8);
+        }
+
+        html[data-theme="light"] {
+            --bg-color: #f1f5f9;
+            --card-bg: rgba(255, 255, 255, 0.88);
+            --card-hover: rgba(255, 255, 255, 1);
+            --border-color: rgba(15, 23, 42, 0.12);
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --accent: #0284c7;
+            --accent-glow: rgba(2, 132, 199, 0.15);
+            --switch-bg: rgba(226, 232, 240, 0.9);
+            --toggle-bg: rgba(255, 255, 255, 0.9);
         }
 
         * {
@@ -97,10 +112,26 @@
         .lang-switch {
             display: flex;
             gap: 6px;
-            background: rgba(15, 23, 42, 0.8);
+            background: var(--switch-bg);
             padding: 4px;
             border-radius: 30px;
             border: 1px solid var(--border-color);
+        }
+
+        .theme-toggle-btn {
+            background: var(--toggle-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .theme-toggle-btn:hover {
+            border-color: var(--accent);
         }
 
         .lang-switch button {
@@ -356,6 +387,7 @@
                     <div class="brand-subtitle lang-zh">官方移动应用下载目录</div>
                     <div class="brand-subtitle lang-zh-Hant">官方行動應用下載目錄</div>
                 </div>
+                <button type="button" id="theme-toggle" class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle theme" title="Toggle theme">☀️</button>
             </div>
 
             <!-- Language Switcher -->
@@ -694,6 +726,43 @@
                 localStorage.setItem('preferred_language', lang);
             } catch (e) { }
         }
+
+        // Theme switching (system default + shared localStorage key with index.html)
+        function applyTheme(theme) {
+            const safeTheme = (theme === 'light') ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', safeTheme);
+            const toggleBtn = document.getElementById('theme-toggle');
+            if (toggleBtn) {
+                toggleBtn.textContent = (safeTheme === 'light') ? '🌙' : '☀️';
+                toggleBtn.setAttribute('aria-label', safeTheme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+                toggleBtn.setAttribute('title', safeTheme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+            }
+        }
+
+        function initTheme() {
+            let savedTheme = null;
+            try {
+                savedTheme = localStorage.getItem('preferred_theme');
+            } catch (e) { }
+
+            if (savedTheme === 'light' || savedTheme === 'dark') {
+                applyTheme(savedTheme);
+            } else {
+                const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+                applyTheme(prefersLight ? 'light' : 'dark');
+            }
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+            const next = (current === 'light') ? 'dark' : 'light';
+            applyTheme(next);
+            try {
+                localStorage.setItem('preferred_theme', next);
+            } catch (e) { }
+        }
+
+        initTheme();
 
         // Initialize language from localStorage or browser settings
         (function initLang() {
