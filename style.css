@@ -9,7 +9,26 @@
     --text-sub: #b0b0b0;
     --point-color: #0a84ff;
     --border-color: #333333;
+    --btn-bg: #333333;
+    --btn-text: #888888;
+    --btn-border: #444444;
+    --security-bg: linear-gradient(145deg, #1e1e1e, #252525);
+    --security-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     --transition: all 0.3s ease;
+}
+
+html[data-theme="light"] {
+    --bg-color: #f5f7fa;
+    --card-bg: #ffffff;
+    --text-main: #1f2937;
+    --text-sub: #4b5563;
+    --point-color: #0066cc;
+    --border-color: #e5e7eb;
+    --btn-bg: #e5e7eb;
+    --btn-text: #374151;
+    --btn-border: #d1d5db;
+    --security-bg: linear-gradient(145deg, #ffffff, #f0f4f8);
+    --security-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
 }
 
 /* 1. 기본 초기화 및 레이아웃 */
@@ -53,16 +72,32 @@ nav {
     box-sizing: border-box;
 }
 
+.nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
 .lang-switch { display: flex; gap: 8px; }
-.lang-switch button {
-    background: #333;
-    color: #888;
-    border: 1px solid #444;
+.lang-switch button,
+.theme-toggle-btn {
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    border: 1px solid var(--btn-border);
     padding: 6px 12px;
     cursor: pointer;
     border-radius: 6px;
     font-size: 0.8rem;
     transition: var(--transition);
+}
+.theme-toggle-btn {
+    padding: 6px 10px;
+    font-size: 0.9rem;
+    line-height: 1;
+}
+.theme-toggle-btn:hover {
+    border-color: var(--point-color);
+    color: var(--text-main);
 }
 .lang-switch button.active {
     background: var(--point-color);
@@ -196,7 +231,7 @@ a:hover {
 /* 6. 보안 철학 섹션 */
 #security-philosophy { padding-bottom: 80px; }
 .security-card {
-    background: linear-gradient(145deg, #1e1e1e, #252525);
+    background: var(--security-bg);
     border: 2px solid var(--point-color);
     border-radius: 20px;
     padding: 40px 30px;
@@ -206,7 +241,7 @@ a:hover {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--security-shadow);
 }
 
 .security-icon { font-size: 3rem; margin-bottom: 15px; }

@@ -44,7 +44,10 @@
             <div class="cloud cloud-3"></div>
         </div>
         <nav>
-            <strong>blacklun.github.io</strong>
+            <div class="nav-brand">
+                <strong>blacklun.github.io</strong>
+                <button type="button" id="theme-toggle" class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle theme" title="Toggle theme">☀️</button>
+            </div>
             <div class="lang-switch">
                 <button onclick="setLanguage('en')" id="btn-en">EN</button>
                 <button onclick="setLanguage('ko')" id="btn-ko">한</button>
@@ -988,8 +991,44 @@
             }
         }
 
+        // 테마 적용 및 전환 (기기 기본 모드 자동 감지 + localStorage 저장)
+        function applyTheme(theme) {
+            const safeTheme = (theme === 'light') ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', safeTheme);
+            const toggleBtn = document.getElementById('theme-toggle');
+            if (toggleBtn) {
+                toggleBtn.textContent = (safeTheme === 'light') ? '🌙' : '☀️';
+                toggleBtn.setAttribute('aria-label', safeTheme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+                toggleBtn.setAttribute('title', safeTheme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+            }
+        }
+
+        function initTheme() {
+            let savedTheme = null;
+            try {
+                savedTheme = localStorage.getItem('preferred_theme');
+            } catch (e) { }
+
+            if (savedTheme === 'light' || savedTheme === 'dark') {
+                applyTheme(savedTheme);
+            } else {
+                const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+                applyTheme(prefersLight ? 'light' : 'dark');
+            }
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+            const next = (current === 'light') ? 'dark' : 'light';
+            applyTheme(next);
+            try {
+                localStorage.setItem('preferred_theme', next);
+            } catch (e) { }
+        }
+
         // 이벤트 리스너 통합 관리
         window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
             initLanguage();
             setupSecureEmail();
         });
