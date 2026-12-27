@@ -32,6 +32,18 @@ html[data-theme="light"] {
 }
 
 /* 1. 기본 초기화 및 레이아웃 */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    overflow-x: hidden;
+}
+
 body {
     background-color: var(--bg-color);
     color: var(--text-main);
@@ -45,7 +57,15 @@ body {
     min-height: 100vh;
 }
 
-header, section {
+main {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+header,
+section {
     width: 100%;
     max-width: 800px;
     padding: 40px 20px;
@@ -53,7 +73,9 @@ header, section {
     text-align: center;
 }
 
-header { padding-top: 60px; }
+header {
+    padding-top: 60px;
+}
 
 h1 {
     color: var(--point-color);
@@ -78,7 +100,11 @@ nav {
     gap: 10px;
 }
 
-.lang-switch { display: flex; gap: 8px; }
+.lang-switch {
+    display: flex;
+    gap: 8px;
+}
+
 .lang-switch button,
 .theme-toggle-btn {
     background: var(--btn-bg);
@@ -90,29 +116,47 @@ nav {
     font-size: 0.8rem;
     transition: var(--transition);
 }
+
 .theme-toggle-btn {
     padding: 6px 10px;
     font-size: 0.9rem;
     line-height: 1;
 }
+
 .theme-toggle-btn:hover {
     border-color: var(--point-color);
     color: var(--text-main);
 }
+
 .lang-switch button.active {
     background: var(--point-color);
     color: white;
     border-color: var(--point-color);
 }
 
-.lang-ko { display: inline-block; }
-.lang-en { display: none; }
-.lang-ja { display: none; }
-.lang-zh { display: none; }
-.lang-zh-Hant { display: none; }
+.lang-ko {
+    display: inline-block;
+}
+
+.lang-en {
+    display: none;
+}
+
+.lang-ja {
+    display: none;
+}
+
+.lang-zh {
+    display: none;
+}
+
+.lang-zh-Hant {
+    display: none;
+}
 
 /* 3. 기술 스택 (로고 & 배지) */
-.tech-logos, .tech-badges {
+.tech-logos,
+.tech-badges {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -153,15 +197,17 @@ nav {
     text-align: left;
     width: 100%;
     align-self: flex-start;
-    list-style: none; /* 기본 불렛 제거 후 이모지로 대체 관리 */
-    padding: 0; 
+    list-style: none;
+    /* 기본 불렛 제거 후 이모지로 대체 관리 */
+    padding: 0;
     margin: 10px 0;
 }
 
 .project-features li {
     margin-bottom: 8px;
     line-height: 1.5;
-    word-break: keep-all; /* 단어 단위 줄바꿈으로 깔끔하게 유지 */
+    word-break: keep-all;
+    /* 단어 단위 줄바꿈으로 깔끔하게 유지 */
 }
 
 /* 배지 스타일 */
@@ -170,20 +216,26 @@ nav {
     border-radius: 4px;
 }
 
-.button-container { margin-top: 15px; }
+.button-container {
+    margin-top: 15px;
+}
 
-.project-item:hover { transform: translateY(-5px); }
+.project-item:hover {
+    transform: translateY(-5px);
+}
 
 /* 카드 내부 리스트 (줄별 정렬) */
 .project-item ul {
     display: flex;
     flex-direction: column;
-    align-items: flex-start; /* 텍스트는 좌측 정렬 */
+    align-items: flex-start;
+    /* 텍스트는 좌측 정렬 */
     gap: 12px;
-    margin: 25px auto; /* 덩어리 자체는 중앙 정렬 */
+    margin: 25px auto;
+    /* 덩어리 자체는 중앙 정렬 */
     padding: 0;
     list-style: none;
-    width: max-content; /* 가장 긴 항목 길이에 맞춰 너비 조절 */
+    width: 100%;
     max-width: 100%;
 }
 
@@ -192,10 +244,12 @@ nav {
     font-size: 0.95rem;
     text-align: left;
     word-break: keep-all;
+    overflow-wrap: anywhere;
 }
 
 /* 5. 버튼 스타일 (App Store 및 Support) */
-.button-container, .support-links {
+.button-container,
+.support-links {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -225,11 +279,21 @@ a:hover {
 }
 
 /* 앱스토어 배지 전용 */
-.button-container a { background: none; padding: 0; box-shadow: none; }
-.button-container a:hover { transform: scale(1.05); }
+.button-container a {
+    background: none;
+    padding: 0;
+    box-shadow: none;
+}
+
+.button-container a:hover {
+    transform: scale(1.05);
+}
 
 /* 6. 보안 철학 섹션 */
-#security-philosophy { padding-bottom: 80px; }
+#security-philosophy {
+    padding-bottom: 80px;
+}
+
 .security-card {
     background: var(--security-bg);
     border: 2px solid var(--point-color);
@@ -244,10 +308,23 @@ a:hover {
     box-shadow: var(--security-shadow);
 }
 
-.security-icon { font-size: 3rem; margin-bottom: 15px; }
-.security-content ul li { margin-bottom: 10px; color: var(--text-sub); }
+.security-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+}
 
-.security-list {color: var(--text-sub); font-size: 0.9rem; text-align: left; max-width: 500px; margin: 10px auto;}
+.security-content ul li {
+    margin-bottom: 10px;
+    color: var(--text-sub);
+}
+
+.security-list {
+    color: var(--text-sub);
+    font-size: 0.9rem;
+    text-align: left;
+    max-width: 500px;
+    margin: 10px auto;
+}
 
 /* 7. 푸터 및 반응형 */
 footer {
@@ -257,39 +334,74 @@ footer {
 }
 
 @media (max-width: 600px) {
-    header { padding: 30px 15px; }
+    header {
+        padding: 30px 15px;
+    }
+
     nav {
         flex-wrap: wrap;
         justify-content: center;
         gap: 12px;
         padding: 15px 10px;
     }
+
     .lang-switch {
         flex-wrap: wrap;
         justify-content: center;
         gap: 6px;
     }
-    .lang-switch button { padding: 5px 10px; }
-    h1 { font-size: 1.5rem; }
-    section { padding: 30px 15px; }
-    .tech-badges { gap: 8px; }
+
+    .lang-switch button {
+        padding: 5px 10px;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    section {
+        padding: 30px 15px;
+    }
+
+    .tech-badges {
+        gap: 8px;
+    }
+
     .tech-badges img {
         max-width: 100%;
         height: auto;
         max-height: 28px;
         margin: 2px;
     }
-    .project-item { padding: 22px 18px; }
-    .button-container { gap: 8px; }
-    .security-card { margin: 0 15px; padding: 30px 20px; }
-    footer { padding: 35px 15px; }
+
+    .project-item {
+        width: 100%;
+        padding: 22px 18px;
+    }
+
+    .button-container {
+        gap: 8px;
+    }
+
+    .security-card {
+        width: 100%;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    footer {
+        padding: 35px 15px;
+    }
 }
 
 /* --- 별빛 배경 애니메이션 --- */
 header {
-    position: relative; /* 별들을 헤더 안에 가두기 위함 */
-    overflow: hidden;   /* 헤더 밖으로 나가는 별 숨김 */
-    background-color: var(--bg-color); /* 배경색 확인 */
+    position: relative;
+    /* 별들을 헤더 안에 가두기 위함 */
+    overflow: hidden;
+    /* 헤더 밖으로 나가는 별 숨김 */
+    background-color: var(--bg-color);
+    /* 배경색 확인 */
 }
 
 .stars-container {
@@ -298,18 +410,22 @@ header {
     left: 0;
     width: 100%;
     height: 100%;
-    z-index: 0; /* 텍스트 뒤로 보냄 */
-    pointer-events: none; /* 별이 버튼 클릭을 방해하지 않도록 설정 */
+    z-index: 0;
+    /* 텍스트 뒤로 보냄 */
+    pointer-events: none;
+    /* 별이 버튼 클릭을 방해하지 않도록 설정 */
 }
 
 #hero {
     position: relative;
-    z-index: 1; /* 텍스트가 별 위에 오도록 설정 */
+    z-index: 1;
+    /* 텍스트가 별 위에 오도록 설정 */
 }
 
 .star {
     position: absolute;
-    width: 3px;         /* 크기를 2px -> 3px로 약간 키움 */
+    width: 3px;
+    /* 크기를 2px -> 3px로 약간 키움 */
     height: 3px;
     background: #ffffff;
     border-radius: 50%;
@@ -320,21 +436,49 @@ header {
 }
 
 /* 별들의 개별 위치와 애니메이션 지연 시간 (무작위 느낌) */
-.star:nth-child(1) { top: 15%; left: 15%; animation-delay: 0s; }
-.star:nth-child(2) { top: 40%; left: 85%; animation-delay: 1s; }
-.star:nth-child(3) { top: 70%; left: 25%; animation-delay: 2s; }
-.star:nth-child(4) { top: 25%; left: 70%; animation-delay: 1.5s; }
-.star:nth-child(5) { top: 60%; left: 10%; animation-delay: 0.5s; }
+.star:nth-child(1) {
+    top: 15%;
+    left: 15%;
+    animation-delay: 0s;
+}
+
+.star:nth-child(2) {
+    top: 40%;
+    left: 85%;
+    animation-delay: 1s;
+}
+
+.star:nth-child(3) {
+    top: 70%;
+    left: 25%;
+    animation-delay: 2s;
+}
+
+.star:nth-child(4) {
+    top: 25%;
+    left: 70%;
+    animation-delay: 1.5s;
+}
+
+.star:nth-child(5) {
+    top: 60%;
+    left: 10%;
+    animation-delay: 0.5s;
+}
 
 /* 반짝이는 애니메이션 정의 */
 @keyframes twinkle {
-    0%, 100% { 
-        opacity: 0; 
-        transform: scale(0.3); 
+
+    0%,
+    100% {
+        opacity: 0;
+        transform: scale(0.3);
     }
-    50% { 
-        opacity: 1;           /* 투명도를 1로 높임 */
-        transform: scale(1.5); 
+
+    50% {
+        opacity: 1;
+        /* 투명도를 1로 높임 */
+        transform: scale(1.5);
     }
 }
 
@@ -345,7 +489,8 @@ header {
     /* 투명도를 0.03에서 0.1~0.2 정도로 높여보세요 */
     background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
     border-radius: 50%;
-    filter: blur(40px); /* 더 뭉게지게 하여 부드러운 느낌 강조 */
+    filter: blur(40px);
+    /* 더 뭉게지게 하여 부드러운 느낌 강조 */
     pointer-events: none;
     z-index: 0;
 }
@@ -355,7 +500,8 @@ header {
     width: 300px;
     height: 120px;
     top: 15%;
-    left: 10%; /* 화면 안쪽에서 시작하게 변경 */
+    left: 10%;
+    /* 화면 안쪽에서 시작하게 변경 */
     animation: moveClouds 60s linear infinite;
     opacity: 0.6;
 }
@@ -367,7 +513,8 @@ header {
     top: 35%;
     left: 50%;
     animation: moveClouds 45s linear infinite;
-    animation-delay: -15s; /* 중간부터 시작하게 설정 */
+    animation-delay: -15s;
+    /* 중간부터 시작하게 설정 */
     opacity: 0.4;
 }
 
@@ -384,8 +531,13 @@ header {
 
 /* 구름 애니메이션 (흐르는 느낌) */
 @keyframes moveClouds {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(200%); }
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(200%);
+    }
 }
 
 .contact-info {
@@ -394,7 +546,8 @@ header {
 }
 
 .email-link {
-    background: none !important; /* 일반 버튼 스타일 해제 */
+    background: none !important;
+    /* 일반 버튼 스타일 해제 */
     box-shadow: none !important;
     color: var(--point-color) !important;
     font-size: 1.1rem;
@@ -402,7 +555,8 @@ header {
     border-bottom: 2px solid transparent;
     transition: var(--transition);
     cursor: pointer;
-    display: inline-flex !important; /* 중앙 정렬 유지 */
+    display: inline-flex !important;
+    /* 중앙 정렬 유지 */
 }
 
 .email-link:hover {
