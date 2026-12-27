@@ -116,6 +116,23 @@
 
 ---
 
+## 🌐 Interactive Web Demos
+외부 라이브러리나 서버 의존성 없이 단일 HTML 파일로 동작하는 오프라인 인터랙티브 웹 데모입니다.
+
+- **인터랙티브 3D 지구본** (`demos/globe.html`): 다크/라이트 테마 및 전체 화면 반응형 캔버스를 지원하는 완전 오프라인 3D 지구본 데모
+- **천자문 · 명심보감 · 사자성어 따라 그리기** (`demos/hanja-tracer.html`): 1,278자 오프라인 WOFF2 폰트 4종이 내장된 한자 따라 그리기 학습 웹 데모
+
+---
+
+## 🧰 Web Utility Tools
+모든 처리를 사용자 브라우저 내부에서 수행하며 외부 서버로 데이터를 전송하지 않는 오프라인 유틸리티 도구입니다.
+
+- **FP 작성 도우미** (`tools/fp_helper.html`): 엄격한 CSP 적용 및 시스템 다크/라이트 모드를 지원하는 기능점수(FP) 작성 보조 도구
+- **이미지 압축 도구** (`tools/image_compressor.html`): Blob Worker 기반 PNG/JPEG/WebP 로컬 압축 및 절감률 시각화 도구
+- **PDF 툴킷** (`tools/pdf_toolkit.html`): 문서 업로드 없이 브라우저에서 바로 PDF 작업을 처리하는 단일 HTML 오프라인 툴킷
+
+---
+
 ## 🔒 Security Philosophy
 1. **Zero Server Transmission (Local-first)**: 사용자의 어떠한 개인 데이터도 서버로 수집하거나 전송하지 않고 전적으로 기기 내에 격리 관리합니다.
 2. **Robust Multi-layer Encryption**: SQLCipher(SQLite) 및 Hive AES-256 암호화를 사용하며, 보안 키는 OS 수준 하드웨어 보안 스토리지(Keystore/Keychain)에 안전하게 소스 보호합니다.
