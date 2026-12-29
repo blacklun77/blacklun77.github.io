@@ -1,0 +1,2705 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>한글 따라 그리기 — 오프라인 학습</title>
+  <style>
+    :root {
+      --bg: #f8f5ef;
+      --bg-elevated: #ffffff;
+      --bg-soft: #f1ece2;
+      --text: #1e293b;
+      --text-muted: #576374;
+      --text-subtle: #7a8698;
+      --border: #dfd6c7;
+      --border-strong: #c8bba6;
+      --primary: #9b2c2c;
+      --primary-hover: #7f2121;
+      --primary-soft: rgba(155, 44, 44, 0.1);
+      --accent: #1d4ed8;
+      --success: #15803d;
+      --success-soft: rgba(21, 128, 61, 0.12);
+      --danger: #b91c1c;
+      --danger-soft: rgba(185, 28, 28, 0.1);
+      --canvas-bg: #fffdf8;
+      --guide-line: rgba(180, 120, 90, 0.28);
+      --guide-char: rgba(30, 41, 59, 0.14);
+      --shadow-sm: 0 2px 8px rgba(30, 41, 59, 0.05);
+      --shadow-md: 0 10px 26px rgba(30, 41, 59, 0.08);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-ui: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-batang: "Batang", "KoPubBatang", "Noto Serif KR", "AppleMyungjo", Georgia, serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111317;
+      --bg-elevated: #1a1e24;
+      --bg-soft: #232831;
+      --text: #e8ecf2;
+      --text-muted: #a4b0c0;
+      --text-subtle: #7f8ca0;
+      --border: #2c333f;
+      --border-strong: #3e4756;
+      --primary: #f87171;
+      --primary-hover: #fca5a5;
+      --primary-soft: rgba(248, 113, 113, 0.15);
+      --accent: #60a5fa;
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --canvas-bg: #181c22;
+      --guide-line: rgba(248, 113, 113, 0.24);
+      --guide-char: rgba(232, 236, 242, 0.14);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.36);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button,
+    input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    .view-hidden {
+      display: none !important;
+    }
+
+    .container {
+      width: min(1160px, 100% - 32px);
+      margin: 0 auto;
+    }
+
+    /* 헤더 */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      text-align: left;
+    }
+
+    .brand-seal {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      color: #fff;
+      font-family: var(--font-batang);
+      font-size: 1.4rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    [data-theme="dark"] .brand-seal {
+      color: #111317;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--border-strong);
+    }
+
+    .header-progress {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .progress-text-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .progress-value {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* 버튼 공통 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--bg-soft);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.83rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    [data-theme="dark"] .btn-primary {
+      color: #111317;
+    }
+
+    .btn-done {
+      background: var(--success-soft);
+      border-color: rgba(21, 128, 61, 0.45);
+      color: var(--success);
+    }
+
+    .btn-done:hover:not(:disabled) {
+      border-color: var(--success);
+      background: rgba(21, 128, 61, 0.18);
+    }
+
+    .btn-done.is-completed {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    [data-theme="dark"] .btn-done.is-completed {
+      color: #0b1610;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(185, 28, 28, 0.35);
+      background: var(--danger-soft);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      border-color: var(--danger);
+    }
+
+    .btn.is-tool-active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    main.container {
+      padding: 20px 0 48px;
+    }
+
+    /* 소개 영역 */
+    .intro-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .intro-text h2 {
+      margin: 0 0 4px;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .intro-text p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* 툴바 */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 260px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      width: 17px;
+      height: 17px;
+      color: var(--text-subtle);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--text-subtle);
+      font-size: 1.2rem;
+      line-height: 1;
+      padding: 4px 6px;
+    }
+
+    .filter-pills,
+    .cat-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      transition: all 0.14s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    [data-theme="dark"] .pill.active {
+      color: #111317;
+    }
+
+    .result-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* 한글 카드 목록 */
+    .hgl-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hgl-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hgl-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .hgl-card.is-all-done {
+      border-color: rgba(21, 128, 61, 0.5);
+    }
+
+    .hgl-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .group-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .group-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .group-status {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: var(--bg-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .hgl-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hgl-char-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 62px;
+      min-height: 70px;
+      padding: 7px 8px 6px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .hgl-char-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .hgl-char-btn.is-learned {
+      border-color: rgba(21, 128, 61, 0.55);
+      background: var(--success-soft);
+    }
+
+    .hgl-char-btn.is-selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    .hgl-char-glyph {
+      font-family: var(--font-batang);
+      font-size: 1.75rem;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .hgl-char-label {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+    }
+
+    .empty-glyph {
+      display: block;
+      font-family: var(--font-batang);
+      font-size: 2.6rem;
+      margin-bottom: 8px;
+      color: var(--text-subtle);
+    }
+
+    /* 상세 학습 화면 */
+    .detail-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .detail-pos {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 390px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .info-badges {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--text-muted);
+    }
+
+    .badge-done {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .hero-char-wrap {
+      text-align: center;
+      padding: 14px 8px 10px;
+    }
+
+    .detail-char {
+      font-family: var(--font-batang);
+      font-size: clamp(4.8rem, 11vw, 7rem);
+      font-weight: 600;
+      line-height: 1.08;
+      color: var(--text);
+      margin: 0 0 8px;
+    }
+
+    .detail-name-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .detail-name {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .detail-roma {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .tip-box {
+      margin: 14px 0;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+    }
+
+    .tip-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-subtle);
+      margin-bottom: 4px;
+    }
+
+    .tip-text {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
+    .sibling-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 14px 0;
+    }
+
+    .sib-btn {
+      min-width: 40px;
+      height: 42px;
+      padding: 2px 6px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-family: var(--font-batang);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: all 0.14s ease;
+    }
+
+    .sib-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .sib-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .group-nav-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .group-nav-row .btn {
+      flex: 1;
+    }
+
+    /* 캔버스 스튜디오 */
+    .canvas-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .canvas-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background: var(--canvas-bg);
+      overflow: hidden;
+      touch-action: none;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .canvas-stage canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #guideCanvas {
+      pointer-events: none;
+    }
+
+    #drawCanvas {
+      cursor: crosshair;
+    }
+
+    .tool-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+    }
+
+    .tool-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .tool-row-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tool-row-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tool-field-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+      padding: 0;
+      transition: transform 0.12s ease;
+    }
+
+    .swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .swatch.active {
+      border-color: var(--primary);
+      transform: scale(1.12);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    .size-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 200px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .size-control input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+    }
+
+    .size-dot-wrap {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--bg-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .size-dot {
+      border-radius: 50%;
+      background: var(--text);
+    }
+
+    .canvas-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stroke-steps-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+    }
+
+    .stroke-steps-label {
+      flex: 0 0 100%;
+      width: 100%;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-subtle);
+      margin-bottom: 2px;
+    }
+
+    .stroke-step-btn {
+      min-width: 30px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: all 0.14s ease;
+    }
+
+    .stroke-step-btn:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .stroke-step-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    [data-theme="dark"] .stroke-step-btn.active {
+      color: #111317;
+    }
+
+    .order-principle {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+    }
+
+    .bottom-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      padding: 14px 20px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      flex-wrap: wrap;
+    }
+
+    .kbd-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-subtle);
+      margin-top: 10px;
+    }
+
+    /* 초기화 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: min(400px, 100%);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+
+    .modal-card p {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* 토스트 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    [data-theme="dark"] .toast {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 모바일 반응형 */
+    @media (max-width: 900px) {
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        width: min(1160px, 100% - 20px);
+      }
+
+      .brand-title {
+        font-size: 1.08rem;
+      }
+
+      .intro-strip {
+        padding: 14px 16px;
+      }
+
+      .search-input {
+        font-size: 16px;
+      }
+
+      .hgl-card {
+        padding: 13px 12px;
+      }
+
+      .hgl-grid {
+        gap: 6px;
+      }
+
+      .hgl-char-btn {
+        min-width: 52px;
+        min-height: 62px;
+        padding: 5px 5px 4px;
+      }
+
+      .hgl-char-glyph {
+        font-size: 1.5rem;
+      }
+
+      .hgl-char-label {
+        font-size: 0.68rem;
+      }
+
+      .panel {
+        padding: 15px 14px;
+      }
+
+      .tool-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .tool-row-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .tool-row .btn {
+        padding: 10px 8px;
+        font-size: 0.85rem;
+      }
+
+      .tool-row-inline {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .swatches {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .size-control {
+        flex-wrap: wrap;
+        row-gap: 6px;
+      }
+
+      .size-control label {
+        flex: 0 0 100%;
+      }
+
+      .bottom-nav-bar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      #toggleDoneBtn {
+        grid-column: 1 / -1;
+        order: -1;
+      }
+
+      .kbd-hint {
+        display: none;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .brand-sub {
+        display: none;
+      }
+
+      .hgl-char-btn {
+        min-width: 46px;
+        min-height: 56px;
+      }
+
+      .hgl-char-glyph {
+        font-size: 1.38rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-top">
+        <button type="button" class="brand-btn" id="brandBtn" aria-label="한글 목록으로 이동">
+          <span class="brand-seal" aria-hidden="true">한</span>
+          <span class="brand-text">
+            <h1 class="brand-title">한글 따라 그리기</h1>
+            <span class="brand-sub">오프라인 바탕체 · 자음·모음·기본 음절 180자</span>
+          </span>
+        </button>
+
+        <button type="button" class="theme-toggle" id="themeToggleBtn" aria-label="다크모드 또는 라이트모드 전환">
+          <span id="themeIcon" aria-hidden="true"></span>
+          <span id="themeLabel">다크모드</span>
+        </button>
+      </div>
+
+      <div class="header-progress" aria-live="polite">
+        <div class="progress-text-row">
+          <span>학습 진행률</span>
+          <span class="progress-value" id="progressText">0 / 180자 (0.0%)</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="180" aria-valuenow="0"
+          id="progressBarRole">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 화면 1: 한글 목록 -->
+    <section id="listView" aria-label="한글 학습 목록">
+      <div class="intro-strip">
+        <div class="intro-text">
+          <h2>자음·모음·기본 글자를 눌러 직접 따라 그려 보세요</h2>
+          <p>기본 자음(ㄱ~ㅎ), 쌍자음(ㄲ~ㅉ), 기본·복합 모음, 기본 음절(가~히) 총 180자를 인터넷 없이 연습할 수 있어요.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="continueStudyBtn">이어서 학습하기</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="searchInput" class="search-input"
+              placeholder="글자(예: ㄱ, 가), 이름(예: 기역), 발음(예: ga) 검색..." aria-label="한글 글자 검색" />
+            <button type="button" id="searchClearBtn" class="search-clear view-hidden" aria-label="검색어 지우기">×</button>
+          </div>
+
+          <div class="filter-pills" role="group" aria-label="학습 상태 필터">
+            <button type="button" class="pill active" data-status="all">전체</button>
+            <button type="button" class="pill" data-status="unlearned">미학습</button>
+            <button type="button" class="pill" data-status="learned">학습 완료</button>
+          </div>
+
+          <button type="button" class="btn btn-danger btn-sm" id="openResetModalBtn">학습 초기화</button>
+        </div>
+
+        <div class="cat-pills" id="catPills" role="group" aria-label="한글 분류 선택"></div>
+      </div>
+
+      <div class="result-info">
+        <span id="resultCountText">표시 중: 18묶음 (180자)</span>
+        <span id="learnedCountBadge">완료: 0자 · 남음: 180자</span>
+      </div>
+
+      <div class="hgl-list" id="hglList"></div>
+    </section>
+
+    <!-- 화면 2: 상세 학습 및 Canvas 따라 그리기 -->
+    <section id="detailView" class="view-hidden" aria-label="한글 상세 학습 및 따라 그리기">
+      <div class="detail-topbar">
+        <button type="button" class="btn" id="backToListBtn">← 목록으로 돌아가기</button>
+        <div class="detail-pos" id="detailTopPos">기본 자음 (14자) · 1 / 180자</div>
+      </div>
+
+      <div class="detail-grid">
+        <div class="panel">
+          <div class="info-badges">
+            <span class="badge" id="detailOrderBadge">1 / 180자</span>
+            <span class="badge" id="detailGroupBadge">기본 자음 (14자)</span>
+            <span class="badge badge-done view-hidden" id="detailDoneBadge">✓ 학습 완료</span>
+          </div>
+
+          <div class="hero-char-wrap">
+            <div class="detail-char" id="detailChar">ㄱ</div>
+            <div class="detail-name-row">
+              <span class="detail-name" id="detailName">기역</span>
+              <span class="detail-roma" id="detailRoma">[g / k]</span>
+            </div>
+          </div>
+
+          <div class="tip-box">
+            <div class="tip-label">쓰는 요령</div>
+            <p class="tip-text" id="detailTip">왼쪽에서 오른쪽으로 그은 뒤 바로 아래로 꺾어 내려요.</p>
+          </div>
+
+          <div class="sibling-row" id="detailSiblingRow" aria-label="같은 묶음 글자 선택"></div>
+
+          <div class="group-nav-row">
+            <button type="button" class="btn btn-sm" id="prevGroupBtn">◀ 이전 묶음</button>
+            <button type="button" class="btn btn-sm" id="nextGroupBtn">다음 묶음 ▶</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="canvas-header">
+            <h3 class="canvas-title">따라 그리기 (바탕체)</h3>
+            <div class="canvas-header-actions">
+              <button type="button" class="btn btn-sm is-tool-active" id="toggleStrokeBtn" aria-pressed="true">획순 번호: 표시
+                중</button>
+              <button type="button" class="btn btn-sm btn-primary" id="playStrokeBtn">▶ 획순 재생</button>
+              <button type="button" class="btn btn-sm is-tool-active" id="toggleGuideBtn" aria-pressed="true">참고 글자: 표시
+                중</button>
+            </div>
+          </div>
+
+          <div class="stroke-steps-bar" id="strokeStepsBar" role="group" aria-label="획순 단계 선택"
+            style="margin-bottom: 10px;"></div>
+          <div class="order-principle" id="orderPrinciple" style="margin-bottom: 14px;">
+            기본 순서: 왼쪽 → 오른쪽, 위 → 아래, 자음 → 모음
+          </div>
+
+          <div class="canvas-stage" id="canvasStage">
+            <canvas id="guideCanvas" aria-hidden="true"></canvas>
+            <canvas id="drawCanvas" aria-label="한글 따라 그리기 캔버스"></canvas>
+          </div>
+
+          <div class="tool-section">
+            <div class="tool-row-inline">
+              <span class="tool-field-label">선 색상</span>
+              <div class="swatches" id="colorSwatches" role="group" aria-label="펜 색상 선택"></div>
+            </div>
+
+            <div class="size-control" style="flex: none; width: 100%;">
+              <label for="lineWidthRange" class="tool-field-label">선 굵기</label>
+              <input type="range" id="lineWidthRange" min="2" max="24" value="10" />
+              <span class="size-dot-wrap" aria-hidden="true"
+                style="background: var(--bg-elevated); border: 1px solid var(--border);">
+                <span class="size-dot" id="sizePreviewDot"></span>
+              </span>
+              <span id="sizeValueText"
+                style="min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600;">10px</span>
+            </div>
+
+            <div class="tool-row" role="group" aria-label="그리기 도구">
+              <button type="button" class="btn btn-sm is-tool-active" id="penToolBtn">펜</button>
+              <button type="button" class="btn btn-sm" id="brushToolBtn">붓펜</button>
+              <button type="button" class="btn btn-sm" id="eraserToolBtn">지우개</button>
+              <button type="button" class="btn btn-sm" id="undoBtn" disabled>되돌리기</button>
+            </div>
+
+            <div class="tool-row tool-row-2" role="group" aria-label="캔버스 초기화 도구">
+              <button type="button" class="btn btn-sm" id="redrawBtn">다시 그리기</button>
+              <button type="button" class="btn btn-sm" id="clearBtn">모두 지우기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav-bar">
+        <button type="button" class="btn" id="prevCharBtn">◀ 이전 글자</button>
+        <button type="button" class="btn btn-done" id="toggleDoneBtn">✓ 학습 완료 체크</button>
+        <button type="button" class="btn btn-primary" id="nextCharBtn">다음 글자 ▶</button>
+      </div>
+
+      <p class="kbd-hint">단축키: ← / → 이전·다음 글자 · Space 학습 완료 체크 · Esc 목록으로</p>
+    </section>
+  </main>
+
+  <!-- 초기화 확인 모달 -->
+  <div class="modal-backdrop view-hidden" id="resetModal" role="dialog" aria-modal="true"
+    aria-labelledby="resetModalTitle">
+    <div class="modal-card">
+      <h3 id="resetModalTitle">학습 기록을 초기화할까요?</h3>
+      <p>완료 체크한 한글 학습 기록이 모두 지워집니다. 이 작업은 되돌릴 수 없어요.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="cancelResetBtn">취소</button>
+        <button type="button" class="btn btn-danger" id="confirmResetBtn">초기화하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* 1. 한글 학습 데이터 (180자) */
+      const HGL_GROUPS = [];
+      const HGL_ITEMS = [];
+
+      function addGroup(id, cat, title, subtitle, rows) {
+        const startIdx = HGL_ITEMS.length;
+        const indices = [];
+        rows.forEach(([ch, name, roma, tip]) => {
+          const idx = HGL_ITEMS.length;
+          indices.push(idx);
+          HGL_ITEMS.push({
+            index: idx,
+            order: idx + 1,
+            groupId: id,
+            cat,
+            groupTitle: title,
+            groupSubtitle: subtitle,
+            ch,
+            name,
+            roma,
+            tip
+          });
+        });
+        HGL_GROUPS.push({ id, cat, title, subtitle, startIdx, indices });
+      }
+
+      addGroup("cons", "cons", "기본 자음 (14자)", "자음 이름과 소리 익히기", [
+        ["ㄱ", "기역", "g / k", "왼쪽에서 오른쪽으로 그은 뒤 바로 아래로 꺾어 내려요."],
+        ["ㄴ", "니은", "n", "위에서 아래로 내린 뒤 오른쪽으로 꺾어 그어요."],
+        ["ㄷ", "디귿", "d / t", "가로획을 먼저 긋고, 아래에서 니은(ㄴ)을 이어 써요."],
+        ["ㄹ", "리을", "r / l", "기역(ㄱ)을 쓴 뒤 가운데 가로획, 마지막에 니은(ㄴ)을 써요."],
+        ["ㅁ", "미음", "m", "왼쪽 세로획 → ㄱ 모양 → 아래 가로획 순서로 닫아요."],
+        ["ㅂ", "비읍", "b / p", "왼쪽 세로 → 오른쪽 세로 → 가운데 가로 → 아래 가로 순서예요."],
+        ["ㅅ", "시옷", "s", "왼쪽 빗금을 먼저 긋고 오른쪽 빗금을 이어 그어요."],
+        ["ㅇ", "이응", "ng / 무음", "맨 위에서 시작해 시계 반대 방향으로 둥글게 한 번에 그려요."],
+        ["ㅈ", "지읒", "j", "위 가로획을 오른쪽 아래로 꺾고, 오른쪽 빗금을 더해요."],
+        ["ㅊ", "치읓", "ch", "맨 위 짧은 점(또는 가로획)을 먼저 쓴 뒤 지읒(ㅈ)을 써요."],
+        ["ㅋ", "키읔", "k", "기역(ㄱ)을 먼저 쓴 뒤 가운데 가로획을 그어요."],
+        ["ㅌ", "티읕", "t", "위 가로획 → 가운데 가로획 → 니은(ㄴ) 순서로 써요."],
+        ["ㅍ", "피읖", "p", "위 가로 → 왼쪽 세로 → 오른쪽 세로 → 아래 가로 순서예요."],
+        ["ㅎ", "히읗", "h", "맨 위 점 → 아래 긴 가로획 → 동그라미(ㅇ) 순서예요."]
+      ]);
+
+      addGroup("dcons", "dcons", "쌍자음 (5자)", "된소리 자음 익히기", [
+        ["ㄲ", "쌍기역", "kk", "기역(ㄱ)을 왼쪽과 오른쪽에 나란히 두 번 써요."],
+        ["ㄸ", "쌍디귿", "tt", "디귿(ㄷ)을 왼쪽과 오른쪽에 나란히 두 번 써요."],
+        ["ㅃ", "쌍비읍", "pp", "비읍(ㅂ)을 왼쪽과 오른쪽에 나란히 두 번 써요."],
+        ["ㅆ", "쌍시옷", "ss", "시옷(ㅅ)을 왼쪽과 오른쪽에 나란히 두 번 써요."],
+        ["ㅉ", "쌍지읒", "jj", "지읒(ㅈ)을 왼쪽과 오른쪽에 나란히 두 번 써요."]
+      ]);
+
+      addGroup("vowel", "vowel", "기본 모음 (10자)", "모음 10자 익히기", [
+        ["ㅏ", "아", "a", "긴 세로획을 위에서 아래로 긋고 가운데에서 오른쪽으로 짧게 그어요."],
+        ["ㅑ", "야", "ya", "긴 세로획을 긋고 오른쪽으로 짧은 가로획 두 개를 위에서 아래로 써요."],
+        ["ㅓ", "어", "eo", "왼쪽 짧은 가로획을 먼저 긋고 오른쪽 긴 세로획을 내려요."],
+        ["ㅕ", "여", "yeo", "왼쪽 짧은 가로획 두 개를 위에서 아래로 쓴 뒤 긴 세로획을 내려요."],
+        ["ㅗ", "오", "o", "짧은 세로획을 먼저 내리고 아래 긴 가로획을 왼쪽에서 오른쪽으로 그어요."],
+        ["ㅛ", "요", "yo", "짧은 세로획 두 개를 왼쪽에서 오른쪽으로 쓴 뒤 아래 긴 가로획을 그어요."],
+        ["ㅜ", "우", "u", "긴 가로획을 먼저 긋고 가운데에서 아래로 짧은 세로획을 내려요."],
+        ["ㅠ", "유", "yu", "긴 가로획을 먼저 긋고 아래로 짧은 세로획 두 개를 써요."],
+        ["ㅡ", "으", "eu", "왼쪽에서 오른쪽으로 수평으로 반듯하게 그어요."],
+        ["ㅣ", "이", "i", "위에서 아래로 수직으로 반듯하게 내려요."]
+      ]);
+
+      addGroup("dvowel", "dvowel", "복합 모음 (11자)", "겹모음 결합 익히기", [
+        ["ㅐ", "애", "ae", "ㅏ를 먼저 쓴 뒤 오른쪽에 긴 세로획(ㅣ)을 더해요."],
+        ["ㅒ", "얘", "yae", "ㅑ를 먼저 쓴 뒤 오른쪽에 긴 세로획(ㅣ)을 더해요."],
+        ["ㅔ", "에", "e", "ㅓ를 먼저 쓴 뒤 오른쪽에 긴 세로획(ㅣ)을 더해요."],
+        ["ㅖ", "예", "ye", "ㅕ를 먼저 쓴 뒤 오른쪽에 긴 세로획(ㅣ)을 더해요."],
+        ["ㅘ", "와", "wa", "ㅗ를 먼저 쓰고 오른쪽에 ㅏ를 붙여 써요."],
+        ["ㅙ", "왜", "wae", "ㅗ를 먼저 쓰고 오른쪽에 ㅐ를 붙여 써요."],
+        ["ㅚ", "외", "oe", "ㅗ를 먼저 쓰고 오른쪽에 ㅣ를 붙여 써요."],
+        ["ㅝ", "워", "wo", "ㅜ를 먼저 쓰고 오른쪽에 ㅓ를 붙여 써요."],
+        ["ㅞ", "웨", "we", "ㅜ를 먼저 쓰고 오른쪽에 ㅔ를 붙여 써요."],
+        ["ㅟ", "위", "wi", "ㅜ를 먼저 쓰고 오른쪽에 ㅣ를 붙여 써요."],
+        ["ㅢ", "의", "ui", "ㅡ를 먼저 긋고 오른쪽에 ㅣ를 내려 써요."]
+      ]);
+
+      const choList = [
+        [0, "ㄱ", "g"], [2, "ㄴ", "n"], [3, "ㄷ", "d"], [5, "ㄹ", "r"],
+        [6, "ㅁ", "m"], [7, "ㅂ", "b"], [9, "ㅅ", "s"], [11, "ㅇ", ""],
+        [12, "ㅈ", "j"], [14, "ㅊ", "ch"], [15, "ㅋ", "k"], [16, "ㅌ", "t"],
+        [17, "ㅍ", "p"], [18, "ㅎ", "h"]
+      ];
+      const jungList = [
+        [0, "ㅏ", "a"], [2, "ㅑ", "ya"], [4, "ㅓ", "eo"], [6, "ㅕ", "yeo"],
+        [8, "ㅗ", "o"], [12, "ㅛ", "yo"], [13, "ㅜ", "u"], [17, "ㅠ", "yu"],
+        [18, "ㅡ", "eu"], [20, "ㅣ", "i"]
+      ];
+      choList.forEach(([choIdx, choCh, choRoma]) => {
+        const rows = jungList.map(([jungIdx, jungCh, jungRoma]) => {
+          const syl = String.fromCharCode(0xAC00 + (choIdx * 21 + jungIdx) * 28);
+          const isVertical = [0, 2, 4, 6, 20].includes(jungIdx);
+          const tip = isVertical
+            ? `${choCh}을(를) 왼쪽에 먼저 쓴 뒤, 오른쪽에 ${jungCh}을(를) 써요.`
+            : `${choCh}을(를) 위쪽에 먼저 쓴 뒤, 아래쪽에 ${jungCh}을(를) 써요.`;
+          return [syl, `${choCh} + ${jungCh}`, choRoma + jungRoma, tip];
+        });
+        addGroup(
+          `syll_${choCh}`,
+          "syll",
+          `${choCh} 행 (${rows[0][0]}~${rows[rows.length - 1][0]})`,
+          `자음 ${choCh}과 기본 모음 10자 결합`,
+          rows
+        );
+      });
+
+      /* 1-1. 한글 40자 자모 표준 필순 좌표 + 140자 기본 음절 자동 조합 */
+      function makeCircle(cx, cy, r, steps = 28) {
+        const pts = [];
+        for (let i = 0; i <= steps; i++) {
+          const ang = -Math.PI / 2 - (i / steps) * Math.PI * 2;
+          pts.push([cx + Math.cos(ang) * r, cy + Math.sin(ang) * r]);
+        }
+        return pts;
+      }
+
+      function transformStrokes(strokes, x0, y0, x1, y1) {
+        const w = x1 - x0;
+        const h = y1 - y0;
+        return strokes.map((poly) => poly.map(([x, y]) => [x0 + x * w, y0 + y * h]));
+      }
+
+      const JAMO_STROKES = {
+        // 기본 자음 14자
+        "ㄱ": [[[0.22, 0.28], [0.78, 0.28], [0.78, 0.78]]],
+        "ㄴ": [[[0.24, 0.22], [0.24, 0.74], [0.80, 0.74]]],
+        "ㄷ": [
+          [[0.24, 0.26], [0.76, 0.26]],
+          [[0.24, 0.26], [0.24, 0.74], [0.78, 0.74]]
+        ],
+        "ㄹ": [
+          [[0.24, 0.22], [0.76, 0.22], [0.76, 0.49]],
+          [[0.24, 0.49], [0.76, 0.49]],
+          [[0.24, 0.49], [0.24, 0.78], [0.78, 0.78]]
+        ],
+        "ㅁ": [
+          [[0.24, 0.24], [0.24, 0.76]],
+          [[0.24, 0.24], [0.76, 0.24], [0.76, 0.76]],
+          [[0.24, 0.76], [0.76, 0.76]]
+        ],
+        "ㅂ": [
+          [[0.24, 0.22], [0.24, 0.78]],
+          [[0.76, 0.22], [0.76, 0.78]],
+          [[0.24, 0.50], [0.76, 0.50]],
+          [[0.24, 0.78], [0.76, 0.78]]
+        ],
+        "ㅅ": [
+          [[0.52, 0.22], [0.36, 0.54], [0.18, 0.78]],
+          [[0.47, 0.42], [0.64, 0.61], [0.82, 0.78]]
+        ],
+        "ㅇ": [makeCircle(0.50, 0.50, 0.28, 30)],
+        "ㅈ": [
+          [[0.22, 0.26], [0.76, 0.26], [0.46, 0.54], [0.18, 0.78]],
+          [[0.50, 0.46], [0.66, 0.63], [0.82, 0.78]]
+        ],
+        "ㅊ": [
+          [[0.38, 0.14], [0.62, 0.14]],
+          [[0.22, 0.34], [0.76, 0.34], [0.46, 0.58], [0.18, 0.80]],
+          [[0.50, 0.52], [0.66, 0.67], [0.82, 0.80]]
+        ],
+        "ㅋ": [
+          [[0.22, 0.24], [0.78, 0.24], [0.78, 0.78]],
+          [[0.22, 0.50], [0.78, 0.50]]
+        ],
+        "ㅌ": [
+          [[0.24, 0.24], [0.76, 0.24]],
+          [[0.24, 0.50], [0.72, 0.50]],
+          [[0.24, 0.24], [0.24, 0.76], [0.78, 0.76]]
+        ],
+        "ㅍ": [
+          [[0.18, 0.24], [0.82, 0.24]],
+          [[0.35, 0.24], [0.35, 0.76]],
+          [[0.65, 0.24], [0.65, 0.76]],
+          [[0.16, 0.76], [0.84, 0.76]]
+        ],
+        "ㅎ": [
+          [[0.39, 0.14], [0.61, 0.14]],
+          [[0.18, 0.31], [0.82, 0.31]],
+          makeCircle(0.50, 0.63, 0.21, 28)
+        ],
+        // 기본 모음 10자
+        "ㅏ": [
+          [[0.40, 0.14], [0.40, 0.86]],
+          [[0.40, 0.50], [0.76, 0.50]]
+        ],
+        "ㅑ": [
+          [[0.40, 0.14], [0.40, 0.86]],
+          [[0.40, 0.38], [0.76, 0.38]],
+          [[0.40, 0.62], [0.76, 0.62]]
+        ],
+        "ㅓ": [
+          [[0.24, 0.50], [0.60, 0.50]],
+          [[0.60, 0.14], [0.60, 0.86]]
+        ],
+        "ㅕ": [
+          [[0.24, 0.38], [0.60, 0.38]],
+          [[0.24, 0.62], [0.60, 0.62]],
+          [[0.60, 0.14], [0.60, 0.86]]
+        ],
+        "ㅗ": [
+          [[0.50, 0.22], [0.50, 0.60]],
+          [[0.14, 0.60], [0.86, 0.60]]
+        ],
+        "ㅛ": [
+          [[0.36, 0.22], [0.36, 0.60]],
+          [[0.64, 0.22], [0.64, 0.60]],
+          [[0.14, 0.60], [0.86, 0.60]]
+        ],
+        "ㅜ": [
+          [[0.14, 0.38], [0.86, 0.38]],
+          [[0.50, 0.38], [0.50, 0.78]]
+        ],
+        "ㅠ": [
+          [[0.14, 0.38], [0.86, 0.38]],
+          [[0.36, 0.38], [0.36, 0.78]],
+          [[0.64, 0.38], [0.64, 0.78]]
+        ],
+        "ㅡ": [
+          [[0.14, 0.50], [0.86, 0.50]]
+        ],
+        "ㅣ": [
+          [[0.50, 0.14], [0.50, 0.86]]
+        ]
+      };
+
+      // 쌍자음 5자 자동 구성
+      [["ㄲ", "ㄱ"], ["ㄸ", "ㄷ"], ["ㅃ", "ㅂ"], ["ㅆ", "ㅅ"], ["ㅉ", "ㅈ"]].forEach(([dbl, base]) => {
+        JAMO_STROKES[dbl] = [
+          ...transformStrokes(JAMO_STROKES[base], 0.04, 0.05, 0.50, 0.95),
+          ...transformStrokes(JAMO_STROKES[base], 0.50, 0.05, 0.96, 0.95)
+        ];
+      });
+
+      // 복합 모음 11자 자동 구성
+      JAMO_STROKES["ㅐ"] = [
+        ...transformStrokes(JAMO_STROKES["ㅏ"], 0.08, 0.0, 0.72, 1.0),
+        ...transformStrokes(JAMO_STROKES["ㅣ"], 0.58, 0.0, 0.96, 1.0)
+      ];
+      JAMO_STROKES["ㅒ"] = [
+        ...transformStrokes(JAMO_STROKES["ㅑ"], 0.08, 0.0, 0.72, 1.0),
+        ...transformStrokes(JAMO_STROKES["ㅣ"], 0.58, 0.0, 0.96, 1.0)
+      ];
+      JAMO_STROKES["ㅔ"] = [
+        ...transformStrokes(JAMO_STROKES["ㅓ"], 0.02, 0.0, 0.68, 1.0),
+        ...transformStrokes(JAMO_STROKES["ㅣ"], 0.58, 0.0, 0.96, 1.0)
+      ];
+      JAMO_STROKES["ㅖ"] = [
+        ...transformStrokes(JAMO_STROKES["ㅕ"], 0.02, 0.0, 0.68, 1.0),
+        ...transformStrokes(JAMO_STROKES["ㅣ"], 0.58, 0.0, 0.96, 1.0)
+      ];
+      JAMO_STROKES["ㅘ"] = [
+        ...transformStrokes(JAMO_STROKES["ㅗ"], 0.02, 0.28, 0.66, 0.96),
+        ...transformStrokes(JAMO_STROKES["ㅏ"], 0.46, 0.02, 0.98, 0.98)
+      ];
+      JAMO_STROKES["ㅙ"] = [
+        ...transformStrokes(JAMO_STROKES["ㅗ"], 0.0, 0.28, 0.58, 0.96),
+        ...transformStrokes(JAMO_STROKES["ㅐ"], 0.44, 0.02, 0.98, 0.98)
+      ];
+      JAMO_STROKES["ㅚ"] = [
+        ...transformStrokes(JAMO_STROKES["ㅗ"], 0.02, 0.28, 0.72, 0.96),
+        ...transformStrokes(JAMO_STROKES["ㅣ"], 0.56, 0.02, 0.96, 0.98)
+      ];
+      JAMO_STROKES["ㅝ"] = [
+        ...transformStrokes(JAMO_STROKES["ㅜ"], 0.02, 0.06, 0.66, 0.92),
+        ...transformStrokes(JAMO_STROKES["ㅓ"], 0.48, 0.02, 0.98, 0.98)
+      ];
+      JAMO_STROKES["ㅞ"] = [
+        ...transformStrokes(JAMO_STROKES["ㅜ"], 0.0, 0.06, 0.58, 0.92),
+        ...transformStrokes(JAMO_STROKES["ㅔ"], 0.46, 0.02, 0.98, 0.98)
+      ];
+      JAMO_STROKES["ㅟ"] = [
+        ...transformStrokes(JAMO_STROKES["ㅜ"], 0.02, 0.06, 0.72, 0.92),
+        ...transformStrokes(JAMO_STROKES["ㅣ"], 0.56, 0.02, 0.96, 0.98)
+      ];
+      JAMO_STROKES["ㅢ"] = [
+        ...transformStrokes(JAMO_STROKES["ㅡ"], 0.04, 0.28, 0.72, 0.96),
+        ...transformStrokes(JAMO_STROKES["ㅣ"], 0.56, 0.02, 0.96, 0.98)
+      ];
+
+      // 기본 음절 140자(가~히) 자동 조합
+      const STROKE_DATA = Object.assign({}, JAMO_STROKES);
+      choList.forEach(([choIdx, choCh]) => {
+        jungList.forEach(([jungIdx, jungCh]) => {
+          const syl = String.fromCharCode(0xAC00 + (choIdx * 21 + jungIdx) * 28);
+          const isVertical = [0, 2, 4, 6, 20].includes(jungIdx);
+          if (isVertical) {
+            STROKE_DATA[syl] = [
+              ...transformStrokes(JAMO_STROKES[choCh], 0.08, 0.16, 0.56, 0.80),
+              ...transformStrokes(JAMO_STROKES[jungCh], 0.48, 0.08, 0.94, 0.92)
+            ];
+          } else {
+            STROKE_DATA[syl] = [
+              ...transformStrokes(JAMO_STROKES[choCh], 0.20, 0.08, 0.80, 0.56),
+              ...transformStrokes(JAMO_STROKES[jungCh], 0.10, 0.44, 0.90, 0.92)
+            ];
+          }
+        });
+      });
+
+      /* 2. 저장소 & 상태 */
+      const STORAGE_KEYS = {
+        theme: "hangul_standalone_theme_v1",
+        learned: "hangul_standalone_learned_v1",
+        lastIndex: "hangul_standalone_last_index_v1",
+        showGuide: "hangul_standalone_show_guide_v1",
+        showStrokeOrder: "hangul_standalone_show_stroke_v1",
+        tool: "hangul_standalone_tool_v1",
+        penColor: "hangul_standalone_pen_color_v1",
+        lineWidth: "hangul_standalone_line_width_v1"
+      };
+
+      const COLORS = [
+        { label: "기본(먹색/흰색)", value: "auto" },
+        { label: "붉은색", value: "#dc2626" },
+        { label: "파란색", value: "#2563eb" },
+        { label: "초록색", value: "#059669" },
+        { label: "갈색", value: "#92400e" },
+        { label: "보라색", value: "#7c3aed" },
+        { label: "주홍", value: "#9b2c2c" },
+        { label: "쪽빛", value: "#1d4ed8" },
+        { label: "송록", value: "#15803d" },
+        { label: "자주", value: "#6d28d9" }
+      ];
+
+      function resolveStrokeColor(colorToken) {
+        if (colorToken === "auto" || colorToken === "#1e293b" || colorToken === "#e8ecf2") {
+          return state.theme === "dark" ? "#e8ecf2" : "#1e293b";
+        }
+        return colorToken;
+      }
+
+      const state = {
+        theme: "light",
+        learned: new Set(),
+        selectedIndex: 0,
+        activeView: "list",
+        searchQuery: "",
+        statusFilter: "all",
+        catFilter: "all",
+        showGuide: true,
+        showStrokeOrder: true,
+        activeStrokeStep: 0,
+        isPlayingStrokes: false,
+        animFrameId: null,
+        animStrokeIdx: 0,
+        animProgress: 0,
+        tool: "pen",
+        penColor: COLORS[0].value,
+        lineWidth: 10,
+        strokes: [],
+        currentStroke: null,
+        isDrawing: false,
+        canvasLogicalSize: 420
+      };
+
+      const dom = {
+        html: document.documentElement,
+        brandBtn: document.getElementById("brandBtn"),
+        themeToggleBtn: document.getElementById("themeToggleBtn"),
+        themeIcon: document.getElementById("themeIcon"),
+        themeLabel: document.getElementById("themeLabel"),
+        progressText: document.getElementById("progressText"),
+        progressFill: document.getElementById("progressFill"),
+        progressBarRole: document.getElementById("progressBarRole"),
+        listView: document.getElementById("listView"),
+        detailView: document.getElementById("detailView"),
+        continueStudyBtn: document.getElementById("continueStudyBtn"),
+        searchInput: document.getElementById("searchInput"),
+        searchClearBtn: document.getElementById("searchClearBtn"),
+        catPills: document.getElementById("catPills"),
+        resultCountText: document.getElementById("resultCountText"),
+        learnedCountBadge: document.getElementById("learnedCountBadge"),
+        hglList: document.getElementById("hglList"),
+        openResetModalBtn: document.getElementById("openResetModalBtn"),
+        backToListBtn: document.getElementById("backToListBtn"),
+        detailTopPos: document.getElementById("detailTopPos"),
+        detailOrderBadge: document.getElementById("detailOrderBadge"),
+        detailGroupBadge: document.getElementById("detailGroupBadge"),
+        detailDoneBadge: document.getElementById("detailDoneBadge"),
+        detailChar: document.getElementById("detailChar"),
+        detailName: document.getElementById("detailName"),
+        detailRoma: document.getElementById("detailRoma"),
+        detailTip: document.getElementById("detailTip"),
+        detailSiblingRow: document.getElementById("detailSiblingRow"),
+        prevGroupBtn: document.getElementById("prevGroupBtn"),
+        nextGroupBtn: document.getElementById("nextGroupBtn"),
+        toggleStrokeBtn: document.getElementById("toggleStrokeBtn"),
+        playStrokeBtn: document.getElementById("playStrokeBtn"),
+        strokeStepsBar: document.getElementById("strokeStepsBar"),
+        toggleGuideBtn: document.getElementById("toggleGuideBtn"),
+        canvasStage: document.getElementById("canvasStage"),
+        guideCanvas: document.getElementById("guideCanvas"),
+        drawCanvas: document.getElementById("drawCanvas"),
+        penToolBtn: document.getElementById("penToolBtn"),
+        brushToolBtn: document.getElementById("brushToolBtn"),
+        eraserToolBtn: document.getElementById("eraserToolBtn"),
+        undoBtn: document.getElementById("undoBtn"),
+        redrawBtn: document.getElementById("redrawBtn"),
+        clearBtn: document.getElementById("clearBtn"),
+        colorSwatches: document.getElementById("colorSwatches"),
+        lineWidthRange: document.getElementById("lineWidthRange"),
+        sizePreviewDot: document.getElementById("sizePreviewDot"),
+        sizeValueText: document.getElementById("sizeValueText"),
+        orderPrinciple: document.getElementById("orderPrinciple"),
+        prevCharBtn: document.getElementById("prevCharBtn"),
+        toggleDoneBtn: document.getElementById("toggleDoneBtn"),
+        nextCharBtn: document.getElementById("nextCharBtn"),
+        resetModal: document.getElementById("resetModal"),
+        cancelResetBtn: document.getElementById("cancelResetBtn"),
+        confirmResetBtn: document.getElementById("confirmResetBtn"),
+        toast: document.getElementById("toast")
+      };
+
+      const guideCtx = dom.guideCanvas.getContext("2d");
+      const drawCtx = dom.drawCanvas.getContext("2d");
+      let toastTimer = null;
+
+      function safeGetItem(key) {
+        try { return window.localStorage.getItem(key); } catch (e) { return null; }
+      }
+      function safeSetItem(key, val) {
+        try { window.localStorage.setItem(key, val); } catch (e) { /* ignore */ }
+      }
+
+      function showToast(msg) {
+        dom.toast.textContent = msg;
+        dom.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => dom.toast.classList.remove("show"), 1900);
+      }
+
+      function loadState() {
+        const t = safeGetItem(STORAGE_KEYS.theme);
+        if (t === "dark" || t === "light") state.theme = t;
+        const g = safeGetItem(STORAGE_KEYS.showGuide);
+        if (g === "0") state.showGuide = false;
+        const so = safeGetItem(STORAGE_KEYS.showStrokeOrder);
+        if (so === "0") state.showStrokeOrder = false;
+        const savedTool = safeGetItem(STORAGE_KEYS.tool);
+        if (savedTool === "pen" || savedTool === "brush" || savedTool === "eraser") state.tool = savedTool;
+        const savedColor = safeGetItem(STORAGE_KEYS.penColor);
+        if (savedColor && COLORS.some((c) => c.value === savedColor)) state.penColor = savedColor;
+        const savedWidth = parseInt(safeGetItem(STORAGE_KEYS.lineWidth), 10);
+        if (Number.isInteger(savedWidth) && savedWidth >= 2 && savedWidth <= 24) {
+          state.lineWidth = savedWidth;
+          if (dom.lineWidthRange) dom.lineWidthRange.value = String(savedWidth);
+        }
+        const l = safeGetItem(STORAGE_KEYS.learned);
+        if (l) {
+          try {
+            const arr = JSON.parse(l);
+            if (Array.isArray(arr)) {
+              arr.forEach((n) => {
+                if (Number.isInteger(n) && n >= 0 && n < HGL_ITEMS.length) state.learned.add(n);
+              });
+            }
+          } catch (e) { state.learned = new Set(); }
+        }
+        const last = parseInt(safeGetItem(STORAGE_KEYS.lastIndex), 10);
+        if (Number.isInteger(last) && last >= 0 && last < HGL_ITEMS.length) state.selectedIndex = last;
+      }
+
+      function saveLearned() {
+        safeSetItem(STORAGE_KEYS.learned, JSON.stringify(Array.from(state.learned).sort((a, b) => a - b)));
+      }
+
+      function buildThemeIconSvg(theme) {
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("width", "15");
+        svg.setAttribute("height", "15");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+
+        const addEl = (tag, attrs) => {
+          const el = document.createElementNS(SVG_NS, tag);
+          for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+          svg.appendChild(el);
+        };
+
+        if (theme === "dark") {
+          addEl("circle", { cx: "12", cy: "12", r: "5" });
+          [
+            ["12", "1", "12", "3"],
+            ["12", "21", "12", "23"],
+            ["4.22", "4.22", "5.64", "5.64"],
+            ["18.36", "18.36", "19.78", "19.78"],
+            ["1", "12", "3", "12"],
+            ["21", "12", "23", "12"],
+            ["4.22", "19.78", "5.64", "18.36"],
+            ["18.36", "5.64", "19.78", "4.22"]
+          ].forEach(([x1, y1, x2, y2]) => addEl("line", { x1, y1, x2, y2 }));
+        } else {
+          addEl("path", { d: "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" });
+        }
+        return svg;
+      }
+
+      function applyTheme(theme) {
+        state.theme = theme;
+        dom.html.setAttribute("data-theme", theme);
+        dom.themeIcon.replaceChildren(buildThemeIconSvg(theme));
+        dom.themeLabel.textContent = theme === "dark" ? "라이트모드" : "다크모드";
+        safeSetItem(STORAGE_KEYS.theme, theme);
+        renderColorSwatches();
+        updateSizePreview();
+        if (state.activeView === "detail") {
+          renderGuideCanvas();
+          redrawAllStrokes();
+        }
+      }
+
+      function updateProgressUI() {
+        const done = state.learned.size;
+        const total = HGL_ITEMS.length;
+        const pct = ((done / total) * 100).toFixed(1);
+        dom.progressText.textContent = `${done} / ${total}자 (${pct}%)`;
+        dom.progressFill.style.width = `${pct}%`;
+        dom.progressBarRole.setAttribute("aria-valuenow", String(done));
+        dom.learnedCountBadge.textContent = `완료: ${done}자 · 남음: ${total - done}자`;
+      }
+
+      /* 3. 목록 화면 */
+      function buildCatPills() {
+        const cats = [
+          ["all", "전체 (180자)"],
+          ["cons", "기본 자음 (14)"],
+          ["dcons", "쌍자음 (5)"],
+          ["vowel", "기본 모음 (10)"],
+          ["dvowel", "복합 모음 (11)"],
+          ["syll", "기본 음절 가~히 (140)"]
+        ];
+        const frag = document.createDocumentFragment();
+        cats.forEach(([key, label]) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pill" + (state.catFilter === key ? " active" : "");
+          btn.textContent = label;
+          btn.dataset.cat = key;
+          btn.addEventListener("click", () => {
+            state.catFilter = key;
+            dom.catPills.querySelectorAll(".pill").forEach((el) => {
+              el.classList.toggle("active", el.dataset.cat === key);
+            });
+            renderList();
+          });
+          frag.appendChild(btn);
+        });
+        dom.catPills.innerHTML = "";
+        dom.catPills.appendChild(frag);
+      }
+
+      function renderList() {
+        const q = state.searchQuery.trim().toLowerCase();
+        const frag = document.createDocumentFragment();
+        let shownGroups = 0;
+        let shownChars = 0;
+
+        HGL_GROUPS.forEach((group) => {
+          if (state.catFilter !== "all" && group.cat !== state.catFilter) return;
+          const matching = group.indices
+            .map((i) => HGL_ITEMS[i])
+            .filter((item) => {
+              const isDone = state.learned.has(item.index);
+              if (state.statusFilter === "learned" && !isDone) return false;
+              if (state.statusFilter === "unlearned" && isDone) return false;
+              if (!q) return true;
+              return (
+                item.ch.includes(q) ||
+                item.name.toLowerCase().includes(q) ||
+                item.roma.toLowerCase().includes(q) ||
+                item.groupTitle.toLowerCase().includes(q) ||
+                item.groupSubtitle.toLowerCase().includes(q)
+              );
+            });
+          if (matching.length === 0) return;
+          shownGroups++;
+          shownChars += matching.length;
+
+          const doneInGroup = group.indices.filter((gi) => state.learned.has(gi)).length;
+          const totalInGroup = group.indices.length;
+          const card = document.createElement("article");
+          card.className = "hgl-card" + (doneInGroup === totalInGroup ? " is-all-done" : "");
+
+          const head = document.createElement("div");
+          head.className = "hgl-card-head";
+          const meta = document.createElement("div");
+          meta.className = "group-meta";
+          const titleSpan = document.createElement("span");
+          titleSpan.className = "group-title";
+          titleSpan.textContent = group.title;
+          const statusSpan = document.createElement("span");
+          statusSpan.className = "group-status";
+          statusSpan.textContent = `${group.subtitle} · ${doneInGroup}/${totalInGroup} 완료`;
+          meta.appendChild(titleSpan);
+          meta.appendChild(statusSpan);
+          head.appendChild(meta);
+
+          const grid = document.createElement("div");
+          grid.className = "hgl-grid";
+          matching.forEach((item) => {
+            const isDone = state.learned.has(item.index);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className =
+              "hgl-char-btn" +
+              (isDone ? " is-learned" : "") +
+              (item.index === state.selectedIndex ? " is-selected" : "");
+
+            const gSpan = document.createElement("span");
+            gSpan.className = "hgl-char-glyph";
+            gSpan.textContent = item.ch;
+
+            const lSpan = document.createElement("span");
+            lSpan.className = "hgl-char-label";
+            lSpan.textContent = group.cat === "syll" ? item.roma : item.name;
+
+            btn.appendChild(gSpan);
+            btn.appendChild(lSpan);
+            btn.setAttribute("aria-label", `${item.ch} (${item.name}, ${item.roma}) 따라 그리기`);
+            btn.addEventListener("click", () => openDetail(item.index));
+            grid.appendChild(btn);
+          });
+
+          card.appendChild(head);
+          card.appendChild(grid);
+          frag.appendChild(card);
+        });
+
+        dom.hglList.innerHTML = "";
+        if (shownChars === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.innerHTML = '<span class="empty-glyph">없</span><strong>조건에 맞는 글자를 찾지 못했어요.</strong><br>검색어나 분류 필터를 다시 선택해 보세요.';
+          dom.hglList.appendChild(empty);
+        } else {
+          dom.hglList.appendChild(frag);
+        }
+        dom.resultCountText.textContent = `표시 중: ${shownGroups}묶음 (${shownChars}자)`;
+      }
+
+      /* 4. 상세 화면 */
+      function openDetail(index) {
+        const clamped = Math.max(0, Math.min(HGL_ITEMS.length - 1, index));
+        state.selectedIndex = clamped;
+        state.activeView = "detail";
+        safeSetItem(STORAGE_KEYS.lastIndex, String(clamped));
+        dom.listView.classList.add("view-hidden");
+        dom.detailView.classList.remove("view-hidden");
+        stopStrokeAnimation();
+        state.activeStrokeStep = 0;
+        state.strokes = [];
+        state.currentStroke = null;
+        renderDetail();
+        resizeCanvases();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function closeDetail() {
+        stopStrokeAnimation();
+        state.activeView = "list";
+        dom.detailView.classList.add("view-hidden");
+        dom.listView.classList.remove("view-hidden");
+        renderList();
+      }
+
+      function renderDetail() {
+        const item = HGL_ITEMS[state.selectedIndex];
+        const grp = HGL_GROUPS.find((g) => g.id === item.groupId);
+        const gIdx = HGL_GROUPS.findIndex((g) => g.id === item.groupId);
+        const isDone = state.learned.has(item.index);
+
+        dom.detailTopPos.textContent = `${grp.title} · ${item.order} / ${HGL_ITEMS.length}자`;
+        dom.detailOrderBadge.textContent = `${item.order} / ${HGL_ITEMS.length}자`;
+        dom.detailGroupBadge.textContent = grp.title;
+        dom.detailDoneBadge.classList.toggle("view-hidden", !isDone);
+
+        dom.detailChar.textContent = item.ch;
+        dom.detailName.textContent = item.name;
+        dom.detailRoma.textContent = `[${item.roma}]`;
+        dom.detailTip.textContent = item.tip;
+        dom.orderPrinciple.textContent = `기본 순서: 왼쪽 → 오른쪽, 위 → 아래, 자음 → 모음 · ${item.tip}`;
+
+        const sibFrag = document.createDocumentFragment();
+        grp.indices.forEach((gi) => {
+          const sib = HGL_ITEMS[gi];
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "sib-btn" + (gi === item.index ? " active" : "");
+          b.textContent = sib.ch;
+          b.addEventListener("click", () => { if (gi !== item.index) openDetail(gi); });
+          sibFrag.appendChild(b);
+        });
+        dom.detailSiblingRow.innerHTML = "";
+        dom.detailSiblingRow.appendChild(sibFrag);
+
+        dom.prevCharBtn.disabled = item.index === 0;
+        dom.nextCharBtn.disabled = item.index === HGL_ITEMS.length - 1;
+        dom.prevGroupBtn.disabled = gIdx <= 0;
+        dom.nextGroupBtn.disabled = gIdx >= HGL_GROUPS.length - 1;
+
+        dom.toggleDoneBtn.classList.toggle("is-completed", isDone);
+        dom.toggleDoneBtn.textContent = isDone ? "✓ 학습 완료됨 (클릭해 해제)" : "✓ 학습 완료 체크";
+
+        dom.toggleGuideBtn.classList.toggle("is-tool-active", state.showGuide);
+        dom.toggleGuideBtn.setAttribute("aria-pressed", String(state.showGuide));
+        dom.toggleGuideBtn.textContent = state.showGuide ? "참고 글자: 표시 중" : "참고 글자: 숨김";
+
+        dom.toggleStrokeBtn.classList.toggle("is-tool-active", state.showStrokeOrder);
+        dom.toggleStrokeBtn.setAttribute("aria-pressed", String(state.showStrokeOrder));
+        dom.toggleStrokeBtn.textContent = state.showStrokeOrder ? "획순 번호: 표시 중" : "획순 번호: 숨김";
+        dom.playStrokeBtn.textContent = state.isPlayingStrokes ? "■ 재생 중지" : "▶ 획순 재생";
+        renderStrokeStepsBar();
+        dom.undoBtn.disabled = state.strokes.length === 0;
+      }
+
+      function toggleDone() {
+        const idx = state.selectedIndex;
+        if (state.learned.has(idx)) {
+          state.learned.delete(idx);
+          showToast("학습 완료 표시를 해제했어요.");
+        } else {
+          state.learned.add(idx);
+          showToast(`${HGL_ITEMS[idx].ch} 학습 완료!`);
+        }
+        saveLearned();
+        updateProgressUI();
+        renderDetail();
+      }
+
+      /* 5. Canvas 따라 그리기 (펜 · 붓펜 · 지우개 · 되돌리기) */
+      function renderColorSwatches() {
+        const frag = document.createDocumentFragment();
+        COLORS.forEach((c) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const displayLabel = c.value === "auto" && state.theme === "dark" ? "흰먹" : c.label;
+          btn.className = "swatch" + (state.penColor === c.value ? " active" : "");
+          btn.style.backgroundColor = c.value === "auto" ? resolveStrokeColor("auto") : c.value;
+          btn.title = displayLabel;
+          btn.setAttribute("aria-label", `${displayLabel} 선택`);
+          btn.addEventListener("click", () => {
+            state.penColor = c.value;
+            safeSetItem(STORAGE_KEYS.penColor, c.value);
+            if (state.tool === "eraser") setTool("pen");
+            renderColorSwatches();
+            updateSizePreview();
+          });
+          frag.appendChild(btn);
+        });
+        dom.colorSwatches.innerHTML = "";
+        dom.colorSwatches.appendChild(frag);
+      }
+
+      function setTool(toolName) {
+        state.tool = toolName;
+        safeSetItem(STORAGE_KEYS.tool, toolName);
+        dom.penToolBtn.classList.toggle("is-tool-active", toolName === "pen");
+        dom.brushToolBtn.classList.toggle("is-tool-active", toolName === "brush");
+        dom.eraserToolBtn.classList.toggle("is-tool-active", toolName === "eraser");
+        dom.drawCanvas.style.cursor = toolName === "eraser" ? "cell" : "crosshair";
+        updateSizePreview();
+      }
+
+      function updateSizePreview() {
+        const sz = Math.max(4, Math.min(22, Number(state.lineWidth)));
+        dom.sizePreviewDot.style.width = `${sz}px`;
+        dom.sizePreviewDot.style.height = `${sz}px`;
+        dom.sizePreviewDot.style.backgroundColor = state.tool === "eraser" ? "var(--text-subtle)" : resolveStrokeColor(state.penColor);
+        if (dom.sizeValueText) dom.sizeValueText.textContent = `${state.lineWidth}px`;
+      }
+
+      function resizeCanvases() {
+        const rect = dom.canvasStage.getBoundingClientRect();
+        const size = Math.max(220, Math.round(rect.width || 420));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        state.canvasLogicalSize = size;
+
+        [dom.guideCanvas, dom.drawCanvas].forEach((cvs) => {
+          cvs.width = Math.round(size * dpr);
+          cvs.height = Math.round(size * dpr);
+        });
+        guideCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderGuideCanvas();
+        redrawAllStrokes();
+      }
+
+      function renderGuideCanvas() {
+        const s = state.canvasLogicalSize;
+        const styles = getComputedStyle(dom.html);
+        const lineColor = styles.getPropertyValue("--guide-line").trim();
+        const charColor = styles.getPropertyValue("--guide-char").trim();
+        const fontFamily = styles.getPropertyValue("--font-batang").trim();
+
+        guideCtx.clearRect(0, 0, s, s);
+        const pad = Math.round(s * 0.06);
+
+        guideCtx.save();
+        guideCtx.strokeStyle = lineColor;
+        guideCtx.lineWidth = 1.2;
+        guideCtx.setLineDash([6, 6]);
+        guideCtx.strokeRect(pad, pad, s - pad * 2, s - pad * 2);
+
+        guideCtx.beginPath();
+        guideCtx.moveTo(s / 2, pad);
+        guideCtx.lineTo(s / 2, s - pad);
+        guideCtx.moveTo(pad, s / 2);
+        guideCtx.lineTo(s - pad, s / 2);
+        guideCtx.stroke();
+
+        guideCtx.lineWidth = 0.9;
+        guideCtx.setLineDash([4, 8]);
+        guideCtx.beginPath();
+        guideCtx.moveTo(pad, pad);
+        guideCtx.lineTo(s - pad, s - pad);
+        guideCtx.moveTo(s - pad, pad);
+        guideCtx.lineTo(pad, s - pad);
+        guideCtx.stroke();
+        guideCtx.restore();
+
+        if (state.showGuide) {
+          const ch = HGL_ITEMS[state.selectedIndex].ch;
+          guideCtx.save();
+          guideCtx.fillStyle = charColor;
+          guideCtx.font = `normal 600 ${Math.round(s * 0.68)}px ${fontFamily}`;
+          guideCtx.textAlign = "center";
+          guideCtx.textBaseline = "middle";
+          guideCtx.fillText(ch, s / 2, s / 2 + Math.round(s * 0.02));
+          guideCtx.restore();
+        }
+
+        const strokes = STROKE_DATA[HGL_ITEMS[state.selectedIndex].ch];
+        if (Array.isArray(strokes) && strokes.length > 0 && (state.showStrokeOrder || state.isPlayingStrokes || state.activeStrokeStep > 0)) {
+          renderStrokeOverlay(guideCtx, strokes, s);
+        }
+      }
+
+      /* 5-1. 획순 번호 · 화살표 · 단계 바 · 애니메이션 */
+      function strokeLength(poly) {
+        let len = 0;
+        for (let i = 1; i < poly.length; i++) {
+          len += Math.hypot(poly[i][0] - poly[i - 1][0], poly[i][1] - poly[i - 1][1]);
+        }
+        return len;
+      }
+
+      function drawPartialPolyline(ctx, poly, s, frac) {
+        const total = strokeLength(poly);
+        const target = total * Math.max(0, Math.min(1, frac));
+        let acc = 0;
+        let lastX = poly[0][0] * s;
+        let lastY = poly[0][1] * s;
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        for (let i = 1; i < poly.length; i++) {
+          const x1 = poly[i - 1][0] * s, y1 = poly[i - 1][1] * s;
+          const x2 = poly[i][0] * s, y2 = poly[i][1] * s;
+          const seg = Math.hypot(poly[i][0] - poly[i - 1][0], poly[i][1] - poly[i - 1][1]);
+          if (acc + seg <= target || seg === 0) {
+            ctx.lineTo(x2, y2);
+            lastX = x2;
+            lastY = y2;
+            acc += seg;
+          } else {
+            const r = (target - acc) / seg;
+            lastX = x1 + (x2 - x1) * r;
+            lastY = y1 + (y2 - y1) * r;
+            ctx.lineTo(lastX, lastY);
+            break;
+          }
+        }
+        ctx.stroke();
+        return [lastX, lastY];
+      }
+
+      function drawArrowHead(ctx, poly, s, color) {
+        if (poly.length < 2) return;
+        const p2 = poly[poly.length - 1];
+        const p1 = poly[poly.length - 2];
+        const x2 = p2[0] * s, y2 = p2[1] * s;
+        const ang = Math.atan2(y2 - p1[1] * s, x2 - p1[0] * s);
+        const head = Math.max(7, s * 0.024);
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - 0.5), y2 - head * Math.sin(ang - 0.5));
+        ctx.lineTo(x2 - head * Math.cos(ang + 0.5), y2 - head * Math.sin(ang + 0.5));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawBadge(ctx, x, y, num, isActive, s) {
+        const r = Math.max(10, s * 0.032);
+        const styles = getComputedStyle(dom.html);
+        const activeColor = styles.getPropertyValue("--primary").trim() || "#9b2c2c";
+        const bg = isActive ? activeColor : (state.theme === "dark" ? "#334155" : "#475569");
+        ctx.save();
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = state.theme === "dark" ? "#181c22" : "#fff";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.fillStyle = state.theme === "dark" && isActive ? "#111317" : "#ffffff";
+        ctx.font = `700 ${Math.round(r * 1.15)}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(num), x, y + 0.5);
+        ctx.restore();
+      }
+
+      function renderStrokeOverlay(ctx, strokes, s) {
+        const styles = getComputedStyle(dom.html);
+        const activeColor = styles.getPropertyValue("--primary").trim() || "#9b2c2c";
+        const mutedColor = state.theme === "dark" ? "rgba(148,163,184,0.45)" : "rgba(71,85,105,0.42)";
+        const activeWidth = Math.max(4, s * 0.015);
+        const mutedWidth = Math.max(2.5, s * 0.009);
+
+        strokes.forEach((poly, i) => {
+          const step = i + 1;
+          const isAnim = state.isPlayingStrokes;
+          const isActive = isAnim
+            ? i === state.animStrokeIdx
+            : state.activeStrokeStep === step;
+          const shouldDrawFull = isAnim
+            ? i < state.animStrokeIdx
+            : (state.activeStrokeStep === 0 || step !== state.activeStrokeStep);
+
+          ctx.save();
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          if (isAnim && i > state.animStrokeIdx) {
+            ctx.strokeStyle = state.theme === "dark" ? "rgba(148,163,184,0.16)" : "rgba(71,85,105,0.14)";
+            ctx.lineWidth = mutedWidth * 0.85;
+            drawPartialPolyline(ctx, poly, s, 1);
+          } else if (isAnim && i === state.animStrokeIdx) {
+            ctx.strokeStyle = activeColor;
+            ctx.lineWidth = activeWidth;
+            const [lx, ly] = drawPartialPolyline(ctx, poly, s, state.animProgress);
+            ctx.fillStyle = activeColor;
+            ctx.beginPath();
+            ctx.arc(lx, ly, activeWidth * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+            if (state.animProgress > 0.96) drawArrowHead(ctx, poly, s, activeColor);
+          } else if (isActive) {
+            ctx.strokeStyle = activeColor;
+            ctx.lineWidth = activeWidth;
+            drawPartialPolyline(ctx, poly, s, 1);
+            drawArrowHead(ctx, poly, s, activeColor);
+          } else if (shouldDrawFull) {
+            ctx.strokeStyle = mutedColor;
+            ctx.lineWidth = mutedWidth;
+            drawPartialPolyline(ctx, poly, s, 1);
+            drawArrowHead(ctx, poly, s, mutedColor);
+          }
+          ctx.restore();
+        });
+
+        // 번호 배지는 선 위에 그려 가독성 확보
+        strokes.forEach((poly, i) => {
+          const step = i + 1;
+          if (state.isPlayingStrokes && i > state.animStrokeIdx) return;
+          const isActive = state.isPlayingStrokes
+            ? i === state.animStrokeIdx
+            : state.activeStrokeStep === step;
+          drawBadge(ctx, poly[0][0] * s, poly[0][1] * s, step, isActive, s);
+        });
+      }
+
+      function renderStrokeStepsBar() {
+        const strokes = STROKE_DATA[HGL_ITEMS[state.selectedIndex].ch] || [];
+        const frag = document.createDocumentFragment();
+
+        const label = document.createElement("span");
+        label.className = "stroke-steps-label";
+        label.textContent = state.isPlayingStrokes
+          ? `획순 재생 중: ${state.animStrokeIdx + 1}획 / 총 ${strokes.length}획`
+          : `획순 (총 ${strokes.length}획)`;
+        frag.appendChild(label);
+
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "stroke-step-btn" + (!state.isPlayingStrokes && state.activeStrokeStep === 0 ? " active" : "");
+        allBtn.textContent = "전체";
+        allBtn.addEventListener("click", () => {
+          stopStrokeAnimation();
+          state.activeStrokeStep = 0;
+          state.showStrokeOrder = true;
+          safeSetItem(STORAGE_KEYS.showStrokeOrder, "1");
+          renderDetail();
+          renderGuideCanvas();
+        });
+        frag.appendChild(allBtn);
+
+        strokes.forEach((_, idx) => {
+          const step = idx + 1;
+          const isActive = state.isPlayingStrokes
+            ? idx === state.animStrokeIdx
+            : state.activeStrokeStep === step;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "stroke-step-btn" + (isActive ? " active" : "");
+          b.textContent = String(step);
+          b.addEventListener("click", () => {
+            stopStrokeAnimation();
+            state.activeStrokeStep = step;
+            state.showStrokeOrder = true;
+            safeSetItem(STORAGE_KEYS.showStrokeOrder, "1");
+            renderDetail();
+            renderGuideCanvas();
+          });
+          frag.appendChild(b);
+        });
+
+        dom.strokeStepsBar.innerHTML = "";
+        dom.strokeStepsBar.appendChild(frag);
+      }
+
+      function stopStrokeAnimation() {
+        if (state.animFrameId !== null) {
+          cancelAnimationFrame(state.animFrameId);
+          state.animFrameId = null;
+        }
+        state.isPlayingStrokes = false;
+        if (dom.playStrokeBtn) dom.playStrokeBtn.textContent = "▶ 획순 재생";
+      }
+
+      function startStrokeAnimation() {
+        if (state.isPlayingStrokes) {
+          stopStrokeAnimation();
+          renderDetail();
+          renderGuideCanvas();
+          return;
+        }
+        const strokes = STROKE_DATA[HGL_ITEMS[state.selectedIndex].ch];
+        if (!Array.isArray(strokes) || strokes.length === 0) return;
+
+        state.isPlayingStrokes = true;
+        state.activeStrokeStep = 0;
+        state.animStrokeIdx = 0;
+        state.animProgress = 0;
+        dom.playStrokeBtn.textContent = "■ 재생 중지";
+        renderStrokeStepsBar();
+
+        let lastTs = performance.now();
+        const durationPerStroke = 680; // ms
+        const pauseBetween = 180;
+        let pauseAcc = 0;
+
+        function tick(ts) {
+          if (!state.isPlayingStrokes) return;
+          const dt = Math.min(80, ts - lastTs);
+          lastTs = ts;
+
+          if (pauseAcc > 0) {
+            pauseAcc -= dt;
+            renderGuideCanvas();
+            state.animFrameId = requestAnimationFrame(tick);
+            return;
+          }
+
+          state.animProgress += dt / durationPerStroke;
+          if (state.animProgress >= 1) {
+            state.animProgress = 1;
+            renderGuideCanvas();
+            if (state.animStrokeIdx < strokes.length - 1) {
+              state.animStrokeIdx++;
+              state.animProgress = 0;
+              pauseAcc = pauseBetween;
+              renderStrokeStepsBar();
+              state.animFrameId = requestAnimationFrame(tick);
+            } else {
+              stopStrokeAnimation();
+              state.showStrokeOrder = true;
+              safeSetItem(STORAGE_KEYS.showStrokeOrder, "1");
+              renderDetail();
+              renderGuideCanvas();
+            }
+            return;
+          }
+          renderGuideCanvas();
+          state.animFrameId = requestAnimationFrame(tick);
+        }
+        state.animFrameId = requestAnimationFrame(tick);
+      }
+
+      function strokeSegment(ctx, stroke, p1, p2) {
+        const s = state.canvasLogicalSize;
+        const x1 = p1.x * s;
+        const y1 = p1.y * s;
+        const x2 = p2.x * s;
+        const y2 = p2.y * s;
+        const scaledWidth = Math.max(1.5, stroke.width * (s / 420));
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        if (stroke.tool === "eraser") {
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.strokeStyle = "rgba(0,0,0,1)";
+          ctx.lineWidth = scaledWidth * 1.9;
+        } else if (stroke.tool === "brush") {
+          const dt = Math.max(1, (p2.t - p1.t) || 12);
+          const dist = Math.hypot(x2 - x1, y2 - y1);
+          const speed = dist / dt;
+          const speedFactor = Math.max(0.38, Math.min(1.35, 1.28 - speed * 0.36));
+          const pressureFactor = p2.p && p2.p > 0 && p2.p !== 0.5 ? (0.45 + p2.p * 1.1) : 1;
+          ctx.strokeStyle = resolveStrokeColor(stroke.color);
+          ctx.lineWidth = Math.max(1.5, scaledWidth * speedFactor * pressureFactor);
+        } else {
+          ctx.strokeStyle = resolveStrokeColor(stroke.color);
+          ctx.lineWidth = scaledWidth;
+        }
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function redrawAllStrokes() {
+        const s = state.canvasLogicalSize;
+        drawCtx.clearRect(0, 0, s, s);
+        state.strokes.forEach((stroke) => {
+          if (stroke.points.length === 1) {
+            const p = stroke.points[0];
+            strokeSegment(drawCtx, stroke, p, { x: p.x + 0.0001, y: p.y + 0.0001, t: p.t, p: p.p });
+            return;
+          }
+          for (let i = 1; i < stroke.points.length; i++) {
+            strokeSegment(drawCtx, stroke, stroke.points[i - 1], stroke.points[i]);
+          }
+        });
+        dom.undoBtn.disabled = state.strokes.length === 0;
+      }
+
+      function getCanvasPoint(evt) {
+        const rect = dom.drawCanvas.getBoundingClientRect();
+        const w = Math.max(1, rect.width);
+        const h = Math.max(1, rect.height);
+        return {
+          x: Math.max(0, Math.min(1, (evt.clientX - rect.left) / w)),
+          y: Math.max(0, Math.min(1, (evt.clientY - rect.top) / h)),
+          t: performance.now(),
+          p: evt.pressure || 0.5
+        };
+      }
+
+      function bindCanvasEvents() {
+        dom.drawCanvas.addEventListener("pointerdown", (evt) => {
+          evt.preventDefault();
+          if (state.isPlayingStrokes) {
+            stopStrokeAnimation();
+            renderDetail();
+            renderGuideCanvas();
+          }
+          dom.drawCanvas.setPointerCapture(evt.pointerId);
+          state.isDrawing = true;
+          const pt = getCanvasPoint(evt);
+          state.currentStroke = {
+            tool: state.tool,
+            color: state.penColor,
+            width: Number(state.lineWidth),
+            points: [pt]
+          };
+          strokeSegment(drawCtx, state.currentStroke, pt, { x: pt.x + 0.0001, y: pt.y + 0.0001, t: pt.t, p: pt.p });
+        });
+
+        dom.drawCanvas.addEventListener("pointermove", (evt) => {
+          if (!state.isDrawing || !state.currentStroke) return;
+          evt.preventDefault();
+          const pt = getCanvasPoint(evt);
+          const pts = state.currentStroke.points;
+          const prev = pts[pts.length - 1];
+          pts.push(pt);
+          strokeSegment(drawCtx, state.currentStroke, prev, pt);
+        });
+
+        const endStroke = () => {
+          if (!state.isDrawing) return;
+          state.isDrawing = false;
+          if (state.currentStroke && state.currentStroke.points.length > 0) {
+            state.strokes.push(state.currentStroke);
+          }
+          state.currentStroke = null;
+          dom.undoBtn.disabled = state.strokes.length === 0;
+        };
+
+        dom.drawCanvas.addEventListener("pointerup", endStroke);
+        dom.drawCanvas.addEventListener("pointercancel", endStroke);
+        dom.drawCanvas.addEventListener("lostpointercapture", endStroke);
+      }
+
+      function clearCanvas() {
+        state.strokes = [];
+        state.currentStroke = null;
+        redrawAllStrokes();
+      }
+
+      /* 6. 이벤트 바인딩 */
+      function bindEvents() {
+        dom.brandBtn.addEventListener("click", () => {
+          if (state.activeView === "detail") closeDetail();
+          else window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        dom.themeToggleBtn.addEventListener("click", () => {
+          applyTheme(state.theme === "light" ? "dark" : "light");
+        });
+
+        dom.continueStudyBtn.addEventListener("click", () => {
+          let target = state.selectedIndex;
+          if (state.learned.has(target)) {
+            const next = HGL_ITEMS.findIndex((it) => !state.learned.has(it.index));
+            if (next !== -1) target = next;
+          }
+          openDetail(target);
+        });
+
+        dom.searchInput.addEventListener("input", () => {
+          state.searchQuery = dom.searchInput.value;
+          dom.searchClearBtn.classList.toggle("view-hidden", !state.searchQuery);
+          renderList();
+        });
+
+        dom.searchClearBtn.addEventListener("click", () => {
+          state.searchQuery = "";
+          dom.searchInput.value = "";
+          dom.searchClearBtn.classList.add("view-hidden");
+          renderList();
+          dom.searchInput.focus();
+        });
+
+        document.querySelectorAll("[data-status]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.statusFilter = btn.dataset.status;
+            document.querySelectorAll("[data-status]").forEach((el) => {
+              el.classList.toggle("active", el.dataset.status === state.statusFilter);
+            });
+            renderList();
+          });
+        });
+
+        function closeResetModal() {
+          dom.resetModal.classList.add("view-hidden");
+          dom.openResetModalBtn.focus();
+        }
+        dom.openResetModalBtn.addEventListener("click", () => {
+          dom.resetModal.classList.remove("view-hidden");
+          dom.cancelResetBtn.focus();
+        });
+        dom.cancelResetBtn.addEventListener("click", closeResetModal);
+        dom.resetModal.addEventListener("click", (evt) => {
+          if (evt.target === dom.resetModal) closeResetModal();
+        });
+        dom.confirmResetBtn.addEventListener("click", () => {
+          state.learned.clear();
+          state.selectedIndex = 0;
+          saveLearned();
+          safeSetItem(STORAGE_KEYS.lastIndex, "0");
+          closeResetModal();
+          updateProgressUI();
+          renderList();
+          showToast("한글 학습 기록을 초기화했어요.");
+        });
+
+        dom.backToListBtn.addEventListener("click", closeDetail);
+        dom.prevCharBtn.addEventListener("click", () => {
+          if (state.selectedIndex > 0) openDetail(state.selectedIndex - 1);
+        });
+        dom.nextCharBtn.addEventListener("click", () => {
+          if (state.selectedIndex < HGL_ITEMS.length - 1) openDetail(state.selectedIndex + 1);
+        });
+        dom.prevGroupBtn.addEventListener("click", () => {
+          const cur = HGL_ITEMS[state.selectedIndex];
+          const gIdx = HGL_GROUPS.findIndex((g) => g.id === cur.groupId);
+          if (gIdx > 0) openDetail(HGL_GROUPS[gIdx - 1].startIdx);
+        });
+        dom.nextGroupBtn.addEventListener("click", () => {
+          const cur = HGL_ITEMS[state.selectedIndex];
+          const gIdx = HGL_GROUPS.findIndex((g) => g.id === cur.groupId);
+          if (gIdx < HGL_GROUPS.length - 1) openDetail(HGL_GROUPS[gIdx + 1].startIdx);
+        });
+        dom.toggleDoneBtn.addEventListener("click", toggleDone);
+
+        dom.toggleStrokeBtn.addEventListener("click", () => {
+          stopStrokeAnimation();
+          state.showStrokeOrder = !state.showStrokeOrder;
+          if (!state.showStrokeOrder) state.activeStrokeStep = 0;
+          safeSetItem(STORAGE_KEYS.showStrokeOrder, state.showStrokeOrder ? "1" : "0");
+          renderDetail();
+          renderGuideCanvas();
+        });
+
+        dom.playStrokeBtn.addEventListener("click", startStrokeAnimation);
+
+        dom.toggleGuideBtn.addEventListener("click", () => {
+          state.showGuide = !state.showGuide;
+          safeSetItem(STORAGE_KEYS.showGuide, state.showGuide ? "1" : "0");
+          renderDetail();
+          renderGuideCanvas();
+        });
+
+        dom.penToolBtn.addEventListener("click", () => setTool("pen"));
+        dom.brushToolBtn.addEventListener("click", () => setTool("brush"));
+        dom.eraserToolBtn.addEventListener("click", () => setTool("eraser"));
+        dom.undoBtn.addEventListener("click", () => {
+          if (state.strokes.length > 0) {
+            state.strokes.pop();
+            redrawAllStrokes();
+          }
+        });
+        dom.redrawBtn.addEventListener("click", () => {
+          clearCanvas();
+          stopStrokeAnimation();
+          state.activeStrokeStep = 0;
+          state.showStrokeOrder = true;
+          startStrokeAnimation();
+          showToast("획순을 보며 처음부터 다시 그려 보세요.");
+        });
+        dom.clearBtn.addEventListener("click", () => {
+          clearCanvas();
+          showToast("캔버스를 모두 지웠어요.");
+        });
+
+        dom.lineWidthRange.addEventListener("input", () => {
+          state.lineWidth = Number(dom.lineWidthRange.value);
+          safeSetItem(STORAGE_KEYS.lineWidth, String(state.lineWidth));
+          updateSizePreview();
+        });
+
+        window.addEventListener("resize", () => {
+          if (state.activeView === "detail") resizeCanvases();
+        });
+
+        window.addEventListener("keydown", (evt) => {
+          if (!dom.resetModal.classList.contains("view-hidden")) {
+            if (evt.key === "Escape") {
+              dom.resetModal.classList.add("view-hidden");
+              dom.openResetModalBtn.focus();
+            }
+            return;
+          }
+          if (state.activeView !== "detail") return;
+          const activeTag = document.activeElement ? document.activeElement.tagName : "";
+          const isFormEl = activeTag === "BUTTON" || activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT";
+          if (evt.key === "Escape") closeDetail();
+          else if (evt.key === "ArrowLeft" && !dom.prevCharBtn.disabled) dom.prevCharBtn.click();
+          else if (evt.key === "ArrowRight" && !dom.nextCharBtn.disabled) dom.nextCharBtn.click();
+          else if (evt.key === " " && !isFormEl) {
+            evt.preventDefault();
+            toggleDone();
+          }
+        });
+
+        bindCanvasEvents();
+      }
+
+      function init() {
+        loadState();
+        applyTheme(state.theme);
+        setTool(state.tool);
+        buildCatPills();
+        updateProgressUI();
+        renderList();
+        bindEvents();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+
+</html>
