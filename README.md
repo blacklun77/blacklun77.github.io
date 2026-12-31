@@ -120,9 +120,11 @@
 외부 라이브러리나 서버 의존성 없이 단일 HTML 파일로 동작하는 오프라인 인터랙티브 웹 데모입니다.
 
 - **인터랙티브 3D 지구본** (`demos/globe.html`): 다크/라이트 테마 및 전체 화면 반응형 캔버스를 지원하는 완전 오프라인 3D 지구본 데모
+- **한글 따라 그리기** (`demos/hangul-tracer.html`): 오프라인 환경에서 한글 자모와 글자를 따라 그리며 익히는 학습 웹 데모
 - **영어 알파벳 따라 그리기** (`demos/alphabet-tracer.html`): 오프라인 환경에서 영어 알파벳을 따라 그리며 익히는 학습 웹 데모
 - **천자문 · 명심보감 · 사자성어 따라 그리기** (`demos/hanja-tracer.html`): 1,278자 오프라인 WOFF2 폰트 4종이 내장된 한자 따라 그리기 학습 웹 데모
 - **사계절 창가 시계 (Seasonal Window Clock)** (`demos/seasonal-clock.html`): 사계절·낮과 밤·날씨 연동, 도시 선택, 실내 라이트/다크 테마를 지원하는 단일 HTML 인터랙티브 시계 데모
+- **디지털 드로잉 스튜디오 (Digital Drawing Studio)** (`demos/digital-drawing-studio.html`): 엄격한 CSP 적용, 다크/라이트 테마 및 단일 HTML 파일로 동작하는 오프라인 드로잉 웹 앱 데모
 
 ---
 
